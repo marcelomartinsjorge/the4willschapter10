@@ -483,7 +483,7 @@ window.BATALHA10 = function (root, c) {
       sangue(K.x, CHAO - KRONK_H * .62, d); juice(true); SOM.apanha(); K.dor = .35; dorTela = 1; K.hpPerda = (K.hpPerda || 0) + n;
       K.dir = -d || K.dir;   // vira para quem bateu
       if (K.hp <= 0) { K.est = 'cai'; poe(K, 'cai'); K.reverso = false; K.cai = 0; quedas++; return; }
-      K.est = 'apanha'; poe(K, 'apanha'); K.inv = .6; empurra(K, d * 70); K.cadeia = 0;
+      K.est = 'apanha'; poe(K, 'apanha'); K.soltaSil = false; K.inv = .6; empurra(K, d * 70); K.cadeia = 0;
     }
 
     // a esquiva no último instante: o mundo fica lento, quem bateu fica aberto, a fúria sobe
@@ -546,12 +546,12 @@ window.BATALHA10 = function (root, c) {
       const livreEsq = livre || (K.est === 'golpe' && K.f >= (anim(K).impacto || 99) + 1);
       if (livreEsq && inp.esquiva && K.esqCd <= 0) {
         inp.esquiva = false; inp.esqT0 = null; K.cadeia = 0;
-        K.esqCd = .45; K.est = 'esquiva'; poe(K, 'esquiva'); K.inv = .48; K.esqT = tempo; K.vx = -K.dir * 430; SOM.esquiva(); return;
+        K.esqCd = .45; K.est = 'esquiva'; poe(K, 'esquiva'); K.soltaSil = false; K.inv = .48; K.esqT = tempo; K.vx = -K.dir * 430; SOM.esquiva(); return;
       }
       if (livre && inp.atk === 'golpe') { inp.atk = null; if (gasta('golpe')) { K.est = 'golpe'; poe(K, 'golpe'); K.bateu = false; K.carga = inp.atkDown; SOM.golpe(); return; } }
       if (livre && inp.atkDown && inp.atkT >= .18 && K.est !== 'pesado') {
         inp.atk = null;
-        if (!inp.semAr) { if (gasta('pesado')) { K.est = 'pesado'; poe(K, 'pesado'); K.bateu = false; K.volta = false; return; } inp.semAr = true; }
+        if (!inp.semAr) { if (gasta('pesado')) { K.est = 'pesado'; poe(K, 'pesado'); K.bateu = false; K.volta = false; K.soltaSil = false; return; } inp.semAr = true; }
       }
       if (!inp.atkDown) inp.semAr = false;
       if (K.est === 'pesado') {
@@ -564,7 +564,7 @@ window.BATALHA10 = function (root, c) {
         } else {
           const ant = K.f; const acabou = avanca(K, dt, vel);
           if (!K.bateu && ant < a.impacto && K.f >= a.impacto) { K.bateu = true; acertaKronk(true); }
-          if (acabou) { K.est = 'guarda'; poe(K, 'guarda'); K.volta = false; }
+          if (acabou) { K.est = 'guarda'; poe(K, 'guarda'); K.volta = false; K.soltaSil = false; }   // o silêncio vale só para este golpe
         }
         return;
       }
@@ -573,7 +573,7 @@ window.BATALHA10 = function (root, c) {
         if (K.carga && inp.atkDown && inp.atkT >= .18 && !K.bateu && K.f < a.impacto) {
           const m = furia >= 80 ? .6 : 1;
           K.carga = false;
-          if (K.fol + CUSTO.golpe * m >= CUSTO.pesado * m) { K.fol += CUSTO.golpe * m; gasta('pesado'); K.est = 'pesado'; poe(K, 'pesado'); K.bateu = false; K.volta = false; return; }
+          if (K.fol + CUSTO.golpe * m >= CUSTO.pesado * m) { K.fol += CUSTO.golpe * m; gasta('pesado'); K.est = 'pesado'; poe(K, 'pesado'); K.bateu = false; K.volta = false; K.soltaSil = false; return; }
         }
         if (!inp.atkDown) K.carga = false;
         const emCadeia = K.cadeia > 0 && tempo - K.cadT < .9;

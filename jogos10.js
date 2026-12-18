@@ -409,6 +409,8 @@ window.JOGOS10.medo = (root, c) => new Promise((resolve) => {
     const vel = () => (1 / (3 + medo / 25)) / (p.forca || 1) * (1 + .15 * Math.min(3, derrotas));
     const loop = (now) => {
       if (fim) return;
+      // o medo encheu (ou outra tela abriu) no meio da contenção: a contenção acaba aqui, sem esvaziar ninguém
+      if (pausa) { const oc = ocupado; solta(); ocupado = oc; return; }
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (BOT()) seg = true;
       if (seg) {

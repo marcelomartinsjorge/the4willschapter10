@@ -55,7 +55,7 @@ window.CHAPTER_CONFIG = {
         ['They sell Redom the finest metal and gems in the world in exchange for surface grain, under a pact as old as the Lúmae.'],
       ] },
       pt: { title: 'Verthane', eyebrow: 'O povo do juramento', pages: [
-        ['O povo mais antigo do mundo de baixo. Baixos e densos, sem pelos, de pele cinza-mineral que endurece com os anos até parecer ardósia, e olhos sem branco, como pedra molhada. Vivem séculos e enrijecem devagar; um Verthane muito velho mal se move, qualquer palavra deles vale mais que um juramento.'],
+        ['O povo mais antigo do mundo de baixo. Baixos e densos, sem pelos, de pele cinza-mineral que endurece com os anos até parecer ardósia, e olhos sem branco, como pedra molhada. Vivem séculos e enrijecem devagar; um Verthane muito velho mal se move. Qualquer palavra deles vale mais que um juramento.'],
         ['Não constroem: escavam. A capital, Karn-Vehl, é cavada em torno de um poço sem fundo aparente, e as paredes trazem os juramentos de todos os clãs, em camadas sobre camadas. Dizem que cada juramento cumprido deixa uma linha nova na pele; o juramento quebrado apodrece a pedra por dentro, e isso é a morte.'],
         ['Vendem a Redom o metal e a gema mais finos do mundo em troca dos grãos da superfície, num pacto tão antigo quanto os Lúmae.'],
       ] },
