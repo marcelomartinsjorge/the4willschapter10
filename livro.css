@@ -353,7 +353,7 @@ body.lado-dir .bgl.desloca .img { left: calc(var(--dx)); right: calc(var(--dx) *
 @media (max-width: 480px) { .tl #parte { display: none; } .tl { gap: 6px; } }
 
 /* capa: imagem inteira, Aheryn no terço direito, neve caindo por cima */
-#cover::after { width: 100vw; left: 0; background: var(--capa) 68% 30% / cover no-repeat; -webkit-mask-image: none; mask-image: none; }
+#cover::after { width: 100vw; left: 0; background: var(--capa) 50% 24% / cover no-repeat; -webkit-mask-image: none; mask-image: none; }
 #cover::before { display: none; }
 #cover { background: linear-gradient(90deg, rgba(8,15,20,.9) 0%, rgba(8,15,20,.55) 38%, rgba(8,15,20,0) 62%); }
 #cover > .cvin { z-index: 2; }

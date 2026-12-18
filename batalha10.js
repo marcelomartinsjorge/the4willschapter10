@@ -122,6 +122,17 @@ window.BATALHA10 = function (root, c) {
         <div class="bt-acao"><button class="bt-b esquiva">${c.esc(bt.esquivar)}</button><button class="bt-b ataca">${c.esc(bt.atacar)}</button></div>
       </div>`;
     const cv = root.querySelector('.bt-cv'), cx = cv.getContext('2d'), leg = root.querySelector('.bt-leg');
+    // ---------- o cartão de controles: a luta só começa depois do toque em "Lutar"
+    let pausaCtl = !BOT() && !!cfg.controles;
+    if (pausaCtl) {
+      const k = cfg.controles, d = document.createElement('div'); d.className = 'bt-ctl';
+      d.innerHTML = `<div class="bt-ctl-c"><h3>${c.esc(tr(k.titulo))}</h3><dl>${k.linhas.map(([a, b]) => `<dt>${c.esc(tr(a))}</dt><dd>${c.esc(tr(b))}</dd>`).join('')}</dl><p>${c.esc(tr(k.dica))}</p><button class="bt-ctl-b">${c.esc(tr(k.lutar))}</button></div>`;
+      root.appendChild(d);
+      const vai = () => { if (!pausaCtl) return; pausaCtl = false; d.remove(); removeEventListener('keydown', vaiK); };
+      const vaiK = (e) => { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); vai(); } };
+      d.querySelector('.bt-ctl-b').addEventListener('click', vai); addEventListener('keydown', vaiK);
+      if (!document.getElementById('bt-ctl-css')) { const st2 = document.createElement('style'); st2.id = 'bt-ctl-css'; st2.textContent = `.bt-ctl{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,6,4,.78)}.bt-ctl-c{max-width:560px;width:92%;padding:22px 26px;background:rgba(24,18,12,.95);border:1px solid rgba(232,200,116,.5);border-radius:10px;color:#efe6d6;font:15px/1.45 Jost,sans-serif;text-align:center}.bt-ctl-c h3{margin:0 0 12px;font:600 20px Cinzel,serif;color:#e8c874}.bt-ctl-c dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;margin:0 0 14px}.bt-ctl-c dt{font-weight:600;color:#e8c874}.bt-ctl-c dd{margin:0}.bt-ctl-c p{margin:0 0 16px;opacity:.85}.bt-ctl-b{padding:10px 34px;border-radius:999px;border:1px solid #e8c874;background:#3a2b18;color:#f4e9d4;font:600 16px Jost,sans-serif;cursor:pointer}`; document.head.appendChild(st2); }
+    }
     const legenda = (t, ms = 2600) => { if (!t) return; leg.textContent = c.sub(tr(t)); leg.classList.remove('on'); void leg.offsetWidth; leg.classList.add('on'); clearTimeout(legenda.t); legenda.t = setTimeout(() => leg.classList.remove('on'), ms); };
 
     // ---------- o que o capítulo trouxe
@@ -485,8 +496,9 @@ window.BATALHA10 = function (root, c) {
 
     // ---------- controles
     const inp = { esq: false, dir: false, atkDown: false, atkT: 0, atk: null, esquiva: false };
-    const atkPress = () => { if (window.__mgPausa) return; if (!inp.atkDown) { inp.atkDown = true; inp.atkT = 0; inp.atk = 'golpe'; inp.atkBuf = tempo; } };
-    const atkSolta = () => { if (!inp.atkDown) return; inp.atkDown = false; if (inp.atkT >= .18) inp.atk = 'solta'; };
+    // apertar não bate na hora: quem solta rápido dá o golpe; quem segura arma o pesado (sem o golpe leve escapar antes)
+    const atkPress = () => { if (window.__mgPausa) return; if (!inp.atkDown) { inp.atkDown = true; inp.atkT = 0; inp.atk = null; } };
+    const atkSolta = () => { if (!inp.atkDown) return; inp.atkDown = false; if (inp.atkT >= .18) inp.atk = 'solta'; else { inp.atk = 'golpe'; inp.atkBuf = tempo; } };
     const kd = (e) => {
       if (fim) return;
       if (['ArrowLeft', 'a', 'A'].includes(e.key)) inp.esq = true;
@@ -901,7 +913,7 @@ window.BATALHA10 = function (root, c) {
     function loop(now) {
       if (fim || !root.isConnected) return;
       let dt = Math.min(.05, (now - last) / 1000); last = now;
-      if (window.__mgPausa) { quadro(); return requestAnimationFrame(loop); }   // o cartão do gesto fica por cima da cena parada
+      if (window.__mgPausa || pausaCtl) { quadro(); return requestAnimationFrame(loop); }   // o cartão do gesto fica por cima da cena parada
       if (BOT()) { encerra(); return; }
       if (hitstop > 0) { hitstop -= dt; quadro(); return requestAnimationFrame(loop); }
       if (lento > 0) { lento -= dt; dt *= .3; }

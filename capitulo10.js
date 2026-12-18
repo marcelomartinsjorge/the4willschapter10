@@ -253,6 +253,18 @@ window.LIVRO = {
       recomeca: T('Três vez no chão. Começar de novo.', 'Three times on ground. Start again.'),
       ar: T('Ar acabar. Kronk respirar.', 'Air finish. Kronk breathe.'),
     },
+    // o cartão de controles, antes da luta (só como jogar)
+    controles: {
+      titulo: T('Como lutar', 'How to fight'),
+      linhas: [
+        [T('Andar', 'Walk'), T('◀ ▶ · ou A / D', '◀ ▶ · or A / D')],
+        [T('Golpe', 'Strike'), T('toque em ATACAR · ou J / clique', 'tap STRIKE · or J / click')],
+        [T('Golpe pesado', 'Heavy blow'), T('segure ATACAR e solte', 'hold STRIKE, then release')],
+        [T('Esquivar', 'Dodge'), T('ESQUIVAR · ou Espaço / botão direito', 'DODGE · or Space / right click')],
+      ],
+      dica: T('Bronze anda em três passos e um silêncio. Solte o pesado no silêncio.', 'Bronze walks three steps and a silence. Release the heavy blow in the silence.'),
+      lutar: T('Lutar', 'Fight'),
+    },
   },
   medo: {
     img: IMG('medo-tabuleiro'),
@@ -274,6 +286,7 @@ window.LIVRO = {
       expl2: T('— Ele come medo. Quanto mais as crias tiverem medo, mais forte ele fica. Fique perto delas quando puder. De você elas não têm medo.', '— It feeds on fear. The more afraid the cubs are, the stronger it gets. Stay close to them when you can. They are not afraid of you.'),
       kronkSuor: T('Kronk cheirar Kronk. Suor frio. Pouco.', 'Kronk smell Kronk. Cold sweat. Little.'),
       seguir: T('Seguir', 'Go on'),
+      comecar: T('Começar', 'Start'),
     },
   },
 
@@ -325,7 +338,7 @@ window.LIVRO = {
           resultado: [
             se(ikkBaixo, T('Ikk levantar mesmo assim. Pegar o arco.', 'Ikk stand up anyway. Take the bow.')),
             se(ikkBaixo, Q('ikk', T('— Ikk ir. Ikk achar pegada melhor que Kronk. Kronk ver.', '— Ikk go. Ikk find tracks better than Kronk. Kronk see.'))),
-            se(ikkAlto, T('Ikk levantar, mancando.', 'Ikk stand up, limping.')),
+            se(ikkAlto, T('Ikk levantar. Ikk mancar.', 'Ikk stand up. Ikk limp.')),
             se(ikkAlto, Q('ikk', T('— Kronk morrer três mão de sol atrás. Kronk sozinho no deserto, Kronk cair, ninguém ver. Ikk ir.', '— Kronk die three hands of suns ago. Kronk alone in desert, Kronk fall, nobody see. Ikk go.'))),
           ] },
         { id: 'ikk', fala: true, voz: 'C-ikk-vir', txt: T('KRONK IR CAÇAR. IKK VIR?', 'KRONK GO HUNT. IKK COME?'), af: { ikk: 1 }, aviso: AV.ikk,
@@ -352,7 +365,7 @@ window.LIVRO = {
           ] },
         { id: 'mandar', fala: true, txt: T('KRONK E IKK IR. UCÊS NUM MUDAR DE LUGAR.', 'KRONK AND IKK GO. YOU NOT MOVE FROM HERE.'), af: { lider: 1 },
           resultado: [
-            T('Kronk dizer isso olhando o fogo, pra todo mundo. As cria sentar mais perto do fogo. {VELHO} bufar e sentar também.', 'Kronk say this looking at the fire, to everyone. The cubs sit closer to the fire. {VELHO} snort and sit too.'),
+            T('Kronk dizer isso c’o olho no fogo, pra todo mundo. As cria sentar mais perto do fogo. {VELHO} bufar e sentar também.', 'Kronk say this looking at the fire, to everyone. The cubs sit closer to the fire. {VELHO} snort and sit too.'),
           ] },
       ] } },
 
@@ -380,7 +393,7 @@ window.LIVRO = {
 
     { id: 'a06', zona: 'deserto', fundo: { img: IMG('a06-ikk-pergunta'), dim: .42 },
       texto: [
-        Q('ikk', T('— Kronk ver o Maior? — Ikk perguntar andando.', '— Kronk see the Biggest? — Ikk ask, walking.')),
+        Q('ikk', T('— Kronk ver o Maior? — Ikk perguntar, e num parar de andar.', '— Kronk see the Biggest? — Ikk ask, walking.')),
         T('Kronk ver. Num ver bem. Kronk de barriga no chão quando o Maior aparecer. Assobio em cima de Kronk. Depois tudo escuro.', 'Kronk see. Not see well. Kronk on his belly on the ground when the Biggest come. Whistle over Kronk. Then all dark.'),
         Q('ikk', T('— Sol comido…', '— Sun eaten…')),
         T('Kronk ver. Mas escuro no olho de Kronk. Muito sangue sair de Kronk. Areia beber.', 'Kronk see. But dark in Kronk eye. Much blood come out of Kronk. Sand drink.'),
@@ -396,7 +409,7 @@ window.LIVRO = {
           resultado: [
             se(C('no VI, o Kronk passou a vida dizendo que não sabia', (st) => polo6(st) === 'naosabe'), Q('ikk', T('— Antes Kronk num saber. Agora saber?', '— Before Kronk not know. Now know?'))),
             se(ikkAlto, Q('ikk', T('— Pra Ikk, Kronk ser o Maior.', '— For Ikk, Kronk be the Biggest.'))),
-            se(ikkAlto, T('Ela dizer isso rápido e passar na frente. Mancando.', 'She say this fast and go on ahead. Limping.')),
+            se(ikkAlto, T('Ela dizer isso rápido e passar na frente. Ikk mancar.', 'She say this fast and go on ahead. Ikk limp.')),
             se(ikkBaixo, Q('ikk', T('— Ikk achar tamanho tanto faz. Maior maior morrer igual.', '— Ikk think size not matter. Bigger Biggest die the same.'))),
           ] },
         { id: 'nao', fala: true, voz: 'C-maior-nao', txt: T('NÃO. KRONK SER SÓ KRONK.', 'NO. KRONK BE ONLY KRONK.'), af: { ikk: -1 }, aviso: AV.ikk, aoEscolher: (st) => { st.f.maior = 'nao'; },
@@ -404,7 +417,7 @@ window.LIVRO = {
             se(C('no IX, o velho respondeu “Kronk é nome bastante.”', (st) => esc9(st, 'kronkKronk') === 'basta'), T('Velho dizer: Kronk ser nome bastante.', 'Old one say: Kronk be name enough.')),
             se(C('no VI, o Kronk passou a vida dizendo que era o Maior', (st) => polo6(st) === 'sim'), Q('ikk', T('— Kronk sempre dizer Kronk.', '— Kronk always say Kronk.'))),
             se(ikkAlto, Q('ikk', T('— Pra Ikk, Kronk ser o Maior.', '— For Ikk, Kronk be the Biggest.'))),
-            se(ikkAlto, T('Ela dizer isso rápido e passar na frente. Mancando.', 'She say this fast and go on ahead. Limping.')),
+            se(ikkAlto, T('Ela dizer isso rápido e passar na frente. Ikk mancar.', 'She say this fast and go on ahead. Ikk limp.')),
             se(ikkBaixo, Q('ikk', T('— Ikk achar tamanho tanto faz. Maior maior morrer igual.', '— Ikk think size not matter. Bigger Biggest die the same.'))),
           ] },
         { id: 'naosabe', fala: true, txt: T('KRONK NUM SABER.', 'KRONK NOT KNOW.'), aoEscolher: (st) => { st.f.maior = 'naosabe'; },
@@ -428,7 +441,7 @@ window.LIVRO = {
       ],
       escolha: { id: 'isca', pergunta: T('O bicho deitado', 'The beast lying down'), opcoes: [
         { id: 'correr', barriga: true, txt: T('CARNE. AGORA.', 'MEAT. NOW.'), aoEscolher: (st) => { st.f.chiado = 'emboscada'; },
-          fundo: { video: VID('ronco-emboscada'), img: IMG('b01-carcaca'), dim: .4, umaVez: true, som: 'ronco-emboscada-video', somV: .85 },
+          fundo: { video: VID('ronco-emboscada'), img: IMG('b01-carcaca'), dim: .4, som: 'ronco-emboscada-video', somV: .85 },
           resultado: [
             T('Kronk correr. Ikk gritar atrás. Kronk num ouvir: barriga falar mais alto.', 'Kronk run. Ikk shout behind. Kronk not hear: belly speak louder.'),
             T('A areia em volta do morto afundar. O chão abrir. Uma boca sair da areia, maior que o bicho morto, e o morto sumir dentro dela.', 'The sand around the dead one sink. The ground open. A mouth come out of the sand, bigger than the dead beast, and the dead beast vanish inside it.'),
@@ -458,7 +471,7 @@ window.LIVRO = {
     { id: 'b03', zona: 'chiado', fundo: { video: VID('mata-leao'), img: IMG('b03-mata-leao'), dim: .4 },
       sons: [{ sfx: 'ronco-debate', p: 1, v: .7 }, { sfx: 'flecha-couro', p: 6, v: .7 }],
       texto: [
-        T('O Ronco sair todo da areia. Cansado. Boca aberta, flecha de Ikk no couro, areia escorrendo das costa.', 'The Rumble come all the way out of the sand. Tired. Mouth open, Ikk arrow in the hide, sand running off its back.'),
+        T('O Ronco sair todo da areia. Cansado. Boca aberta, flecha de Ikk no couro, areia escorrer das costa.', 'The Rumble come all the way out of the sand. Tired. Mouth open, Ikk arrow in the hide, sand running off its back.'),
         T('Ronco querer voltar pra baixo. Kronk num deixar.', 'Rumble want to go back down. Kronk not let.'),
         T('Kronk pular nas costa dele. Braço de Kronk passar embaixo da boca, no pescoço grosso. O outro braço fechar atrás. Apertar.', 'Kronk jump on its back. Kronk arm go under the mouth, on the thick neck. The other arm close behind. Squeeze.'),
         T('O Ronco rolar. Kronk rolar junto. Areia na boca de Kronk, no olho, no nariz. Kronk num cheirar mais nada.', 'The Rumble roll. Kronk roll with it. Sand in Kronk mouth, in eye, in nose. Kronk smell nothing anymore.'),
@@ -469,7 +482,7 @@ window.LIVRO = {
         T('O rabo parar. O Ronco respirar. Respirar menos.', 'The tail stop. The Rumble breathe. Breathe less.'),
         T('O Ronco parar.', 'The Rumble stop.'),
         V('D09', T('Kronk soltar. Braço tremer. Braço de Kronk nunca tremer antes.', 'Kronk let go. Arm shake. Kronk arm never shake before.')),
-        T('Ikk descer da pedra mancando. Olhar o Ronco. Olhar Kronk. Muito.', 'Ikk come down from the rock, limping. Look at the Rumble. Look at Kronk. Long.'),
+        T('Ikk descer da pedra. Ikk mancar. Olhar o Ronco. Olhar Kronk. Muito.', 'Ikk come down from the rock. Ikk limp. Look at the Rumble. Look at Kronk. Long.'),
       ] },
 
     { id: 'b04', zona: 'deserto', fundo: { img: IMG('b04-arrastar'), dim: .45 },
@@ -692,7 +705,7 @@ window.LIVRO = {
       ],
       escolha: { id: 'mao', se: (st) => faixaIkk(st) === 'perto', pergunta: T('A mão de Kronk', 'Kronk’s hand'), opcoes: [
         { id: 'deixar', gesto: true, txt: T('Deixar a mão onde estar.', 'Leave the hand where it is.'), resultado: [T('Kronk num saber o que fazer c’a mão. Deixar a mão onde estar.', 'Kronk not know what to do with the hand. Leave the hand where it is.')] },
-        { id: 'costas', gesto: true, txt: T('Pôr a mão nas costas de Ikk.', 'Put your hand on Ikk’s back.'), aoEscolher: (st) => { st.f.romance = true; }, resultado: [T('Mão de Kronk cobrir as costas de Ikk toda. Ikk dormindo. Ikk chegar mais perto, dormindo.', 'Kronk hand cover all of Ikk back. Ikk sleeping. Ikk come closer, sleeping.')] },
+        { id: 'costas', gesto: true, txt: T('Pôr a mão nas costas de Ikk.', 'Put your hand on Ikk’s back.'), aoEscolher: (st) => { st.f.romance = true; }, resultado: [T('Mão de Kronk cobrir as costas de Ikk toda. Ikk dormir. Ikk chegar mais perto. Num acordar.', 'Kronk hand cover all of Ikk back. Ikk sleeping. Ikk come closer, sleeping.')] },
       ] } },
 
     // ===================================================== PARTE IV · A CIDADE QUE ZUMBE
@@ -702,7 +715,7 @@ window.LIVRO = {
     { id: 'd01', zona: 'marcha', fundo: { img: IMG('d01-marcha'), dim: .45, clima: 'poeira' }, capitular: true,
       sons: [{ sfx: 'zumbido-torres', p: 3, v: .35 }],
       texto: [
-        T('Todo mundo andar quieto atrás de {ah}. O velho andar na frente, pisando torto. Beber.', 'Everyone walk quiet behind {ah}. The old one walk in front, stepping crooked. Drink.'),
+        T('Todo mundo andar quieto atrás de {ah}. O velho andar na frente. Pisar torto. Beber.', 'Everyone walk quiet behind {ah}. The old one walk in front, stepping crooked. Drink.'),
         se(viaLuz, T('Pele do velho sem luz nenhuma.', 'Old one skin with no light at all.')),
         se(bebeu2, T('Cabeça de Kronk bater. Sol bater dentro da cabeça. Pote grande. Ruim.', 'Kronk head pound. Sun pound inside the head. Big pot. Bad.')),
         V('D13', T('Quieto, mas num ser silêncio. Zumbido estranho no ouvido de Kronk. Baixo. Igual mosca presa dentro da cabeça.', 'Quiet, but not silence. Strange hum in Kronk ear. Low. Like a fly stuck inside the head.')),
@@ -710,10 +723,10 @@ window.LIVRO = {
       escolha: { id: 'zumbido', pergunta: T('O zumbido', 'The hum'), opcoes: [
         { id: 'reclamar', fala: true, txt: T('KRONK OUVIR COISA ESTRANHA NO OUVIDO. RGHH.', 'KRONK HEAR STRANGE THING IN EAR. RGHH.'),
           resultado: [Q('ikk', T('— Ikk também. Barulho ruim!', '— Ikk too. Noise bad!')), T('Gup bater na própria orelha. As cria bater na orelha, uma atrás da outra.', 'Gup hit his own ear. The cubs hit their ears, one after the other.'),
-            T('O velho virar. Olhar as cria batendo na orelha.', 'The old one turn. Look at the cubs hitting their ears.'), Q('ah', T('— Vocês também ouvem?', '— You hear it too?')), T('Os Grakh balançar a cabeça.', 'The Grakh nod.'), T('O velho respirar comprido. Kronk ver o ombro do velho descer.', 'The old one breathe long. Kronk see the old one shoulder come down.'), Q('ah', T('— Pensei que fosse só eu.', '— I thought it was only me.'))] },
+            T('O velho virar. Olhar as cria bater na orelha.', 'The old one turn. Look at the cubs hitting their ears.'), Q('ah', T('— Vocês também ouvem?', '— You hear it too?')), T('Os Grakh balançar a cabeça.', 'The Grakh nod.'), T('O velho respirar comprido. Kronk ver o ombro do velho descer.', 'The old one breathe long. Kronk see the old one shoulder come down.'), Q('ah', T('— Pensei que fosse só eu.', '— I thought it was only me.'))] },
         { id: 'quieto', silencio: true, txt: T('Ficar quieto.', 'Stay quiet.'),
           resultado: [T('Kronk ficar calado. Ikk bater na orelha. Gup bater na orelha. As cria também.', 'Kronk stay silent. Ikk hit her ear. Gup hit his ear. The cubs too.'),
-            T('O velho virar. Olhar as cria batendo na orelha.', 'The old one turn. Look at the cubs hitting their ears.'), Q('ah', T('— Vocês também ouvem?', '— You hear it too?')), T('Os Grakh balançar a cabeça.', 'The Grakh nod.'), T('O velho respirar comprido. Kronk ver o ombro do velho descer.', 'The old one breathe long. Kronk see the old one shoulder come down.'), Q('ah', T('— Pensei que fosse só eu.', '— I thought it was only me.'))] },
+            T('O velho virar. Olhar as cria bater na orelha.', 'The old one turn. Look at the cubs hitting their ears.'), Q('ah', T('— Vocês também ouvem?', '— You hear it too?')), T('Os Grakh balançar a cabeça.', 'The Grakh nod.'), T('O velho respirar comprido. Kronk ver o ombro do velho descer.', 'The old one breathe long. Kronk see the old one shoulder come down.'), Q('ah', T('— Pensei que fosse só eu.', '— I thought it was only me.'))] },
       ] } },
 
     { id: 'd02', zona: 'marcha', fundo: { img: IMG('d01-marcha'), dim: .5, clima: 'poeira' },
@@ -750,10 +763,10 @@ window.LIVRO = {
       texto: [T('Lá na frente, pedra alta que num ser só pedra. Pedra cortada, c’risco, igual cabana de Grakh, mas alta, lisa, sem fim pra cima. O zumbido ficar mais forte.', 'Far ahead, tall stone that not be only stone. Stone cut, with scratches, like a Grakh hut, but tall, smooth, no end going up. The hum get stronger.')] },
 
     { id: 'd04', zona: 'cidade', fundo: { img: IMG('d04-cidade'), dim: .45 },
-      sons: [{ fundoT: { video: VID('oficina-tacets'), img: IMG('d04-oficina'), dim: .42 }, p: 2 }, { sfx: 'oficina', p: 3, v: .6 }, { fundoT: { video: VID('tacet-vira'), img: IMG('d04-olhar'), dim: .42, umaVez: true, som: 'tacet-vira-video', somV: .8 }, p: 7 }, { sfx: 'tacet-passos', p: 9, v: .7 }, { sfx: 'compasso-quatro', p: 12, v: .7 }],
+      sons: [{ fundoT: { video: VID('oficina-tacets'), img: IMG('d04-oficina'), dim: .42 }, p: 2 }, { sfx: 'oficina', p: 3, v: .6 }, { fundoT: { video: VID('tacet-vira'), img: IMG('d04-olhar'), dim: .42, som: 'tacet-vira-video', somV: .8 }, p: 7 }, { sfx: 'tacet-passos', p: 9, v: .7 }, { sfx: 'compasso-quatro', p: 12, v: .7 }],
       texto: [
         { t: T('A pedra do muro ser lisa igual água parada. Kronk ver Kronk na pedra. Grande. Kronk num gostar.', 'The wall stone be smooth like still water. Kronk see Kronk in the stone. Big. Kronk not like it.'), voz: 'D14' },
-        T('O velho entrar primeiro, pela sombra do muro. Os Grakh esperar. Cem passo. Depois ir, em fila, rente ao muro. As cria de mão dada. Pakk no fim da fila, do lado de Kronk, andando igual Kronk.', 'The old one go in first, through the wall shadow. The Grakh wait. A hundred steps. Then go, in a line, close to the wall. The cubs holding hands. Pakk at the end of the line, beside Kronk, walking like Kronk.'),
+        T('O velho entrar primeiro, pela sombra do muro. Os Grakh esperar. Cem passo. Depois ir, em fila, rente ao muro. As cria de mão dada. Pakk no fim da fila, do lado de Kronk, andar igual Kronk.', 'The old one go in first, through the wall shadow. The Grakh wait. A hundred steps. Then go, in a line, close to the wall. The cubs holding hands. Pakk at the end of the line, beside Kronk, walking like Kronk.'),
         T('Na praça, bronze. Muito bronze.', 'In the square, bronze. Much bronze.'),
         V('D15', T('Bronze carregar pedaço de bronze. Braço. Perna. Cabeça lisa. Bronze segurar o braço de outro bronze, e um terceiro pôr uma pedra redonda no joelho dele. Bronze juntar bronze. Bronze fazer bronze.', 'Bronze carry pieces of bronze. Arm. Leg. Smooth head. Bronze hold another bronze arm, and a third put a round stone in its knee. Bronze join bronze. Bronze make bronze.')),
         T('Numa fila, bronze parado, sem olho aceso. Sem braço, alguns. Sem cabeça, outros.', 'In a row, bronze standing still, no eyes lit. No arm, some. No head, others.'),
@@ -797,7 +810,7 @@ window.LIVRO = {
             T('{VELHO} cair. Os três velho cair.', '{VELHO} fall. The three old ones fall.'),
             T('Pakk ir atrás de {VELHO}, c’um pau pequeno, igual Kronk ir atrás de Hessa.', 'Pakk go after {VELHO}, with a small stick, the way Kronk go after Hessa.'),
             V('D18', T('Cheiro de Pakk parar.', 'Pakk smell stop.')),
-            T('Ikk puxar as cria pra escada. Gritando.', 'Ikk pull the cubs to the stairs. Shouting.'),
+            T('Ikk puxar as cria pra escada. Ikk gritar.', 'Ikk pull the cubs to the stairs. Shouting.'),
           ] },
       ] } },
 
@@ -805,7 +818,7 @@ window.LIVRO = {
       sons: [{ sfx: 'escada-descer', p: 1, v: .55 }],
       texto: [
         T('A escada descer pro chão, igual boca. Embaixo, escuro.', 'The stairs go down into the ground, like a mouth. Below, dark.'),
-        T('As cria descer. Ikk descer levando uma cria. Os velho descer.', 'The cubs go down. Ikk go down carrying a cub. The old ones go down.'),
+        T('As cria descer. Ikk descer c’uma cria no braço. Os velho descer.', 'The cubs go down. Ikk go down carrying a cub. The old ones go down.'),
         T('Gup parar no primeiro degrau. Olhar Kronk.', 'Gup stop on the first step. Look at Kronk.'),
         se(C('no VI, o Kronk deu a maça da Hessa ao Gup', (st) => esc6(st, 'maca') === 'gup'), T('Gup segurar a maça de Hessa c’os dois braço. Querer ficar.', 'Gup hold Hessa mace with both arms. Want to stay.')),
       ],
@@ -826,11 +839,12 @@ window.LIVRO = {
     { id: 'e01', zona: 'escada', fundo: { img: IMG('e01-alto-da-escada'), dim: .42 }, capitular: true,
       sons: [{ sfx: 'tacet-passos', p: 0, v: .55 }],
       texto: [
-        T('Kronk ficar no alto da escada. Atrás, o escuro e o som dos Grakh descendo. Na frente, o passo dos bronze.', 'Kronk stay at the top of the stairs. Behind, the dark and the sound of the Grakh going down. In front, the bronze step.'),
+        T('Kronk ficar no alto da escada. Atrás, o escuro e o som dos Grakh descer. Na frente, o passo dos bronze.', 'Kronk stay at the top of the stairs. Behind, the dark and the sound of the Grakh going down. In front, the bronze step.'),
         T('No morro, nas treze seca, muita mão segurar Kronk atrás. Hoje Kronk ficar atrás sozinho.', 'On the hill, at thirteen dry seasons, many hands hold Kronk back. Today Kronk stay back alone.'),
         V('D19', T('Ninguém segurar. Kronk ficar porque Kronk querer.', 'Nobody hold. Kronk stay because Kronk want.')),
         se(lider, T('Kronk mandar nos Grakh. Quem mandar, ficar por último.', 'Kronk command the Grakh. Who command, stay last.')),
         se(apoio, T('O velho mandar correr. O velho num mandar Kronk ficar. Kronk ficar igual.', 'The old one say run. The old one not say Kronk stay. Kronk stay anyway.')),
+        T('Kronk descer atrás dos Grakh até o primeiro lugar grande, lá embaixo. Chão liso. Os Grakh passar e correr pro fundo. Kronk parar no meio do chão. Esperar.', 'Kronk go down behind the Grakh to the first big place, below. Smooth floor. The Grakh pass and run to the far end. Kronk stop in the middle of the floor. Wait.'),
       ] },
 
     { id: 'e02', zona: 'escada', fundo: { img: IMG('escada-plate'), dim: .5 },
@@ -841,19 +855,19 @@ window.LIVRO = {
       aoTerminar: (st, r) => { st.f.escada = r || {}; },
       depois: [
         T('O último bronze cair em pedaço. O passo dos bronze parar.', 'The last bronze fall in pieces. The bronze step stop.'),
-        T('Longe, lá fora, mais passo de bronze. Muito. Vindo.', 'Far, outside, more bronze steps. Many. Coming.'),
-        T('Kronk virar as costa pros bronze e descer.', 'Kronk turn his back on the bronze and go down.'),
+        T('Longe, lá em cima, mais passo de bronze. Muito. Vir.', 'Far, up above, more bronze steps. Many. Come.'),
+        T('Kronk virar as costa pra escada e correr pro fundo.', 'Kronk turn his back on the stairs and run to the far end.'),
       ] },
 
-    { id: 'e03', zona: 'escada', fundo: { video: VID('porta-luz'), img: IMG('e03-porta'), dim: .35, umaVez: true },
+    { id: 'e03', zona: 'escada', fundo: { video: VID('porta-luz'), img: IMG('e03-porta'), dim: .35 },
       sons: [{ sfx: 'luz', p: 3, v: .7 }, { fn: () => window.__clarao && window.__clarao(), p: 3 }, { sfx: 'farol', p: 6, v: .6 }],
       texto: [
-        T('Kronk descer correndo. Lá embaixo, o velho esperar sozinho, do lado duma porta de pedra lisa, aberta, mais alta que três Kronk.', 'Kronk run down. At the bottom, the old one wait alone, beside a door of smooth stone, open, taller than three Kronks.'),
+        T('Kronk correr. No fundo do lugar grande, o velho esperar sozinho, do lado duma porta de pedra lisa, aberta, mais alta que três Kronk.', 'Kronk run. At the far end of the big place, the old one wait alone, beside a door of smooth stone, open, taller than three Kronks.'),
         Q('ah', T('— Passe!', '— Through!')),
         T('Kronk passar. O velho pôr as duas mão na pedra.', 'Kronk go through. The old one put both hands on the stone.'),
         V('D21', T('E o velho acender.', 'And the old one light up.')),
-        se(semLuz, T('Kronk nunca ver o velho aceso. Testa, pescoço, peito, braço. Linha de luz debaixo da pele, igual raiz de fogo. A luz encher a escada até o alto.', 'Kronk never see the old one lit. Forehead, neck, chest, arm. Lines of light under the skin, like roots of fire. The light fill the stairs to the top.')),
-        se(viaLuz, T('Kronk ver luz no velho de noite, pouca. Nunca ver assim. Testa, pescoço, peito, braço. Linha de luz debaixo da pele, igual raiz de fogo. A luz encher a escada até o alto.', 'Kronk see light on the old one at night, a little. Never see like this. Forehead, neck, chest, arm. Lines of light under the skin, like roots of fire. The light fill the stairs to the top.')),
+        se(semLuz, T('Kronk nunca ver o velho aceso. Testa, pescoço, peito, braço. Linha de luz debaixo da pele, igual raiz de fogo. A luz encher o lugar grande até a escada.', 'Kronk never see the old one lit. Forehead, neck, chest, arm. Lines of light under the skin, like roots of fire. The light fill the big place up to the stairs.')),
+        se(viaLuz, T('Kronk ver luz no velho de noite, pouca. Nunca ver assim. Testa, pescoço, peito, braço. Linha de luz debaixo da pele, igual raiz de fogo. A luz encher o lugar grande até a escada.', 'Kronk see light on the old one at night, a little. Never see like this. Forehead, neck, chest, arm. Lines of light under the skin, like roots of fire. The light fill the big place up to the stairs.')),
         T('Peito de Kronk esquentar.', 'Kronk chest grow warm.'),
         { t: T('A porta fechar. Pedra encontrar pedra, sem som. Nas linha da porta, a mesma luz do velho correr. Depois apagar.', 'The door close. Stone meet stone, without sound. In the door’s lines, the same light as the old one run. Then go out.'), sfx: 'porta-lumae', v: .7 },
         T('O velho apagar. Cair sentado. Respirar rápido.', 'The old one go out. Fall sitting. Breathe fast.'),
@@ -902,7 +916,7 @@ window.LIVRO = {
     { id: 'e04c', se: (st) => (st.f.mortos && st.f.mortos.length) || st.f.lider === 'kronk', zona: 'galerias', fundo: { img: IMG('e04-escuro'), dim: .45, lado: 'dir' },
       texto: [
         se(morreu, T('Kronk pensar no Pakk. Pakk andar igual Kronk. Agora num andar.', 'Kronk think of Pakk. Pakk walk like Kronk. Now not walk.')),
-        se(morreu, Q('ah', T('— Não foi você que os matou, Kronk. — Ele dizer isso olhando o chão.', '— It was not you who killed them, Kronk. — He say it looking at the ground.'))),
+        se(morreu, Q('ah', T('— Não foi você que os matou, Kronk. — Ele dizer isso c’o olho no chão.', '— It was not you who killed them, Kronk. — He say it looking at the ground.'))),
         se(lider, Q('ah', T('— Você manda neles. Lá em cima eu vi: eles olham para você antes de olhar para mim. Não vou disputar isso. Só me deixe escolher os caminhos.', '— You lead them. Up there I saw it: they look at you before they look at me. I will not fight you for it. Just let me choose the roads.'))),
         se(lider, T('— VELHO ESCOLHER CAMINHO. KRONK ESCOLHER O RESTO.', '— OLD ONE CHOOSE ROAD. KRONK CHOOSE THE REST.')),
         se(lider, Q('ah', T('— É justo.', '— That is fair.'))),
@@ -993,7 +1007,7 @@ window.LIVRO = {
             T('Kronk rir. Riso sair pelo nariz. Igual Dorgh.', 'Kronk laugh. Laugh come out through the nose. Like Dorgh.'),
           ] },
         { id: 'dormir', silencio: true, txt: T('Dormir.', 'Sleep.'),
-          resultado: [T('Kronk dormir. O velho ficar acordado, encostado. Quando Kronk acordar, o velho estar dormindo sentado. Velho da luz dormir pouco. Hoje dormir.', 'Kronk sleep. The old one stay awake, leaning. When Kronk wake, the old one be asleep sitting up. Old one of light sleep little. Today sleep.')] },
+          resultado: [T('Kronk dormir. O velho ficar acordado, encostado. Quando Kronk acordar, o velho dormir sentado. Velho da luz dormir pouco. Hoje dormir.', 'Kronk sleep. The old one stay awake, leaning. When Kronk wake, the old one be asleep sitting up. Old one of light sleep little. Today sleep.')] },
       ] } },
 
     // ===================================================== PARTE VII · MEDO SEM DONO
@@ -1046,7 +1060,7 @@ window.LIVRO = {
         V('D25', T('Ouvido mentir. Nariz num mentir.', 'Ear lie. Nose not lie.')),
       ] },
 
-    { id: 'g04', zona: 'medo', fundo: { video: VID('possuido-escuro'), img: IMG('medo-tabuleiro'), dim: .5, umaVez: true },
+    { id: 'g04', zona: 'medo', fundo: { video: VID('possuido-escuro'), img: IMG('medo-tabuleiro'), dim: .5 },
       texto: [T('No escuro, a pedra andar.', 'In the dark, the stone walk.')],
       minijogo: 'medo', jogoId: 'medo', mgDica: T('O som mente. O cheiro não.', 'The sound lies. The smell does not.'),
       aoTerminar: (st, r) => { st.f.medo = r || {}; },
@@ -1131,7 +1145,7 @@ window.LIVRO = {
         { t: T('Dos buraco, cheiro sair. Peixe velho. Gordura. Pedra molhada. E bicho grande. Muito.', 'Out of the holes, smell come. Old fish. Fat. Wet stone. And big beast. Very.'), cheiro: 'aug' },
         Q('ah', T('— O Glaciar Oco. — Ele dizer isso pro gelo.', '— The Hollow Glacier. — He say it to the ice.')),
         T('Na boca do gelo, uma pedra cinza. Maior que Kronk. Muito.', 'At the mouth of the ice, a grey rock. Bigger than Kronk. Much.'),
-        { t: T('A pedra virar a cabeça.', 'The rock turn its head.'), fundo: { video: VID('glaciar-nuuk'), img: IMG('h03-glaciar'), dim: .38, clima: 'cinza', umaVez: true, som: 'passos-aug', somV: .8 } },
+        { t: T('A pedra virar a cabeça.', 'The rock turn its head.'), fundo: { video: VID('glaciar-nuuk'), img: IMG('h03-glaciar'), dim: .38, clima: 'cinza', som: 'passos-aug', somV: .8 } },
         T('Musgo no ombro. Pelo no queixo, comprido, cheio de neve. Olho pequeno, fundo, igual buraco no gelo.', 'Moss on the shoulder. Hair on the chin, long, full of snow. Small eye, deep, like a hole in the ice.'),
         se(C('Gup, no VI, ouviu do Kronk: “KRONK.”', (st) => p21(st) === 'kronk'), T('Gup olhar a coisa grande. Baixinho: — Kronk.', 'Gup look at the big thing. Very low: — Kronk.')),
         se(C('Gup, no VI, ouviu do Kronk: “KRONK NUM SABER.”', (st) => p21(st) === 'naosabe'), Q('gup', T('— Kronk num saber — Gup dizer, baixinho.', '— Kronk not know — Gup say, very low.'))),

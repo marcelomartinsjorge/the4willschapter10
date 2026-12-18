@@ -31,7 +31,7 @@ const css = `
 @keyframes jxfio{0%{opacity:0;transform:translateY(20%)}25%{opacity:1}100%{opacity:0;transform:translateY(-40%)}}
 .jx-cel .bicho{position:absolute;inset:6%;border-radius:40% 40% 30% 30%;background:radial-gradient(ellipse at 50% 40%,#c9a46a,#7a5a34 60%,rgba(0,0,0,0) 72%);animation:jxb .4s ease-out}
 @keyframes jxb{0%{transform:translateY(40%) scale(.6);opacity:0}}
-.jx-cel .ron{position:absolute;left:50%;bottom:18%;width:240%;aspect-ratio:300/260;transform:translateX(-50%);background-repeat:no-repeat;pointer-events:none;z-index:4;filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
+.jx-cel .ron{position:absolute;left:50%;bottom:18%;width:240%;aspect-ratio:480/416;transform:translateX(-50%);background-repeat:no-repeat;pointer-events:none;z-index:4;filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
 .jx-cel .ron.sobe{background-image:url('assets/sprites/ronco/sobe.webp');background-size:2400% 100%;animation:ronS 1.5s steps(23) forwards}
 .jx-cel .ron.parado{background-image:url('assets/sprites/ronco/sobe.webp');background-size:2400% 100%;background-position:100% 0;animation:ronP 2.2s ease-in-out infinite}
 .jx-cel .ron.afunda{background-image:url('assets/sprites/ronco/afunda.webp');background-size:3200% 100%;animation:ronA 1.9s steps(31) forwards}
@@ -54,6 +54,11 @@ const css = `
 @keyframes jxs{25%{transform:translate(-6px,3px)}75%{transform:translate(5px,-3px)}}
 .jx-veu{position:absolute;inset:0;background:rgba(10,8,6,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;padding:24px;text-align:center}
 .jx-veu p{max-width:640px;font-size:clamp(16px,2.3vw,22px);line-height:1.45}
+.jx-veu .quem{display:flex;align-items:center;gap:12px;font:600 14px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e8c874}
+.jx-veu .quem i{width:72px;height:72px;border-radius:50%;background:center/cover;border:2px solid #e8c874;box-shadow:0 0 18px rgba(232,200,116,.35)}
+.jx-veu.fala p{text-align:left}
+.jx-hold.pede{animation:jxPede 1s ease-in-out infinite}@keyframes jxPede{50%{transform:scale(1.07);box-shadow:0 0 0 8px rgba(232,200,116,.25)}}
+.jx-hold{touch-action:none;user-select:none;-webkit-user-select:none}
 /* medo sem dono */
 .jm-stage{position:relative;width:min(94vw,calc(100vh - 170px));aspect-ratio:1;border-radius:50%;background:#050404 center/cover no-repeat;box-shadow:0 0 80px #000 inset,0 10px 40px #000;overflow:hidden}
 .jm-set{position:absolute;left:50%;top:50%;width:50%;height:50%;transform-origin:0 0;clip-path:polygon(0 0,100% 0,70.7% 70.7%);cursor:pointer}
@@ -65,7 +70,7 @@ const css = `
 .jm-fio.pedra{background:radial-gradient(ellipse at 50% 80%,rgba(150,175,205,.9),rgba(150,175,205,0) 70%)}
 .jm-fio.cria{background:radial-gradient(ellipse at 50% 80%,rgba(240,232,215,.9),rgba(240,232,215,0) 70%)}
 .jm-rot{position:absolute;transform:translate(-50%,-50%);font:600 13px Jost,sans-serif;white-space:nowrap;color:#e6eef8;text-shadow:0 2px 6px #000;pointer-events:none;z-index:5}
-.jm-k{position:absolute;width:11%;aspect-ratio:1;margin:-5.5% 0 0 -5.5%;border-radius:50%;background:#5b5650;border:3px solid #e8d8b8;transition:left .5s,top .5s;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center;font:600 12px Jost,sans-serif}
+.jm-k{position:absolute;width:11%;aspect-ratio:1;margin:-5.5% 0 0 -5.5%;border-radius:50%;background:#5b5650 center/cover;box-shadow:0 4px 14px #000;border:3px solid #e8d8b8;transition:left .5s,top .5s;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center;font:600 12px Jost,sans-serif}
 .jm-centro{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;margin:-13% 0 0 -13%;border-radius:50%;background:radial-gradient(circle,rgba(255,150,60,.55),rgba(120,50,10,.25) 40%,rgba(0,0,0,0) 70%);cursor:pointer;z-index:2}
 .jm-velho{position:absolute;left:50%;top:50%;width:4%;aspect-ratio:1;margin:-2% 0 0 -2%;border-radius:50%;background:#ffd98a;box-shadow:0 0 30px 10px rgba(255,210,120,.6);z-index:3;pointer-events:none;transition:left .6s,top .6s}
 .jm-velho.medo{animation:jmv .12s infinite;background:#fff3c4;box-shadow:0 0 60px 26px rgba(255,220,140,.9)}
@@ -91,7 +96,7 @@ window.JOGOS10.chiado = (root, c) => new Promise((resolve) => {
   let derrotas = 0, fim = false;
   root.innerHTML = `<div class="jx-root"><div class="jx-leg"></div>
     <div class="jx-stage" style="background-image:url('${cfg.img}')"><div class="jx-onda"></div><div class="jx-grid"></div>
-      <div class="jx-ikk" style="background-image:url('${cfg.ikkImg || 'assets/images/rostos/ikk.jpg'}');background-size:${cfg.ikkImg ? '330%' : 'cover'};background-position:${cfg.ikkImg ? '44% 26%' : 'center'}"><b></b></div><div class="jx-k">Kronk</div></div>
+      <div class="jx-ikk" style="background-image:url('${cfg.ikkImg || 'assets/images/rostos/ikk.jpg'}');background-size:${cfg.ikkImg ? '330%' : 'cover'};background-position:${cfg.ikkImg ? '44% 26%' : 'center'}"><b></b></div><div class="jx-k" title="Kronk" style="background-image:url('assets/images/rostos/kronk-jogo.jpg')"></div></div>
     <div class="jx-bar"><button class="jx-b" data-a="farejar"></button><button class="jx-b" data-a="pisar"></button><button class="jx-b" data-a="maca"></button><button class="jx-b" data-a="ikk"></button></div>
     <div class="jx-st"></div></div>`;
   const $ = (s) => root.querySelector(s), leg = $('.jx-leg'), grid = $('.jx-grid'), kEl = $('.jx-k'), stage = $('.jx-stage'), onda = $('.jx-onda');
@@ -267,7 +272,7 @@ window.JOGOS10.medo = (root, c) => new Promise((resolve) => {
   const { A, st, tr, L } = c, cfg = L.medo, t = (k) => c.sub(tr(cfg.t[k]));
   const N = 8, R = 0.42;   // oito lados; o anel dos sons
   const pos = (s, d) => { const ang = -Math.PI / 2 + s * (2 * Math.PI / N); return [50 + Math.cos(ang) * d * 50, 50 + Math.sin(ang) * d * 50]; };
-  root.innerHTML = `<div class="jx-root"><div class="jx-leg"></div><div class="jm-stage" style="background-image:url('${cfg.img}')"><div class="jm-pluma"></div><div class="jm-centro"></div><div class="jm-velho"></div><div class="jm-k">Kronk</div><div class="jm-flash"></div></div><div class="jx-bar"></div><div class="jx-st"></div></div>`;
+  root.innerHTML = `<div class="jx-root"><div class="jx-leg"></div><div class="jm-stage" style="background-image:url('${cfg.img}')"><div class="jm-pluma"></div><div class="jm-centro"></div><div class="jm-velho"></div><div class="jm-k" title="Kronk" style="background-image:url('assets/images/rostos/kronk-jogo.jpg')"></div><div class="jm-flash"></div></div><div class="jx-bar"></div><div class="jx-st"></div></div>`;
   const $ = (s) => root.querySelector(s), stage = $('.jm-stage'), leg = $('.jx-leg'), kEl = $('.jm-k'), velhoEl = $('.jm-velho'), bar = $('.jx-bar'), pluma = $('.jm-pluma');
   const say = (txt, ms = 2600) => { leg.textContent = txt; leg.classList.toggle('k', /^[A-ZÀ-Ú !.]+$/.test(txt)); clearTimeout(say.t); if (ms) say.t = setTimeout(() => { if (leg.textContent === txt) leg.textContent = ''; }, ms); };
   for (let s = 0; s < N; s++) { const d = document.createElement('div'); d.className = 'jm-set'; d.dataset.s = s; d.style.transform = `rotate(${-90 - 22.5 + s * 45}deg)`; stage.appendChild(d); }
@@ -295,7 +300,8 @@ window.JOGOS10.medo = (root, c) => new Promise((resolve) => {
   function mudaMedo(d) { medo = clamp(medo + d, 0, 100); desenhaEstado(); if (medo >= 100) cheio(); }
   function comeca() {
     const lv = LEVAS[leva]; poss = lv.poss.map((p) => Object.assign({ anel: 0 }, p)); criasSoltas = []; velhoMedo = false; gupSolto = null; medo = 0; kS = 'c'; poeK(); limpaEls(); desenhaEstado();
-    if (leva === 0) say(t('tut1'), 0);
+    if (leva === 0 && !comeca.viu) { comeca.viu = true; veu([t('tut1'), t('tut2')], () => say(t('tut1'), 0), null, t('comecar')); }
+    else if (leva === 0) say(t('tut1'), 0);
     if (leva === 3 && assobioKronk) setTimeout(() => { somEm(3 + 4, 'assobio'); setTimeout(() => say(t('kronkSuor')), 900); }, 1200);
     if (leva === 3) { gupSolto = { s: lv.gup, d: 0 }; setTimeout(() => { if (gupSolto) { somEm(lv.gup, 'gup'); andaCria(gupSolto, .8, true); } }, 1600); }
   }
@@ -392,11 +398,14 @@ window.JOGOS10.medo = (root, c) => new Promise((resolve) => {
     const b = bar.querySelector('.jx-hold'), anel = bar.querySelector('circle');
     const linha = document.createElement('i'); linha.className = 'jm-linha'; stage.appendChild(linha);
     const [px, py] = pos(p.s, .62); const dx = px - 50, dy = py - 50; linha.style.width = '0%'; linha.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
-    let seg = true, last = performance.now(), primeira = leva === 0 && !explicou;
-    const up = () => { seg = false; }, dn = (e) => { if (e) e.preventDefault(); seg = true; };
-    b.addEventListener('pointerdown', dn); addEventListener('pointerup', up); const kd = (e) => { if (e.code === 'Space') { e.preventDefault(); seg = true; } }, ku = (e) => { if (e.code === 'Space') seg = false; };
+    let seg = BOT(), comecou = false, soltouT = 0, last = performance.now(), primeira = leva === 0 && !explicou;
+    b.classList.add('pede');
+    const pega = () => { seg = true; comecou = true; b.classList.remove('pede'); };
+    const up = () => { if (seg) soltouT = performance.now(); seg = false; }, dn = (e) => { if (e) e.preventDefault(); pega(); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+    b.addEventListener('pointerdown', dn); addEventListener('pointerup', up); addEventListener('pointercancel', up); b.addEventListener('contextmenu', (e) => e.preventDefault());
+    const kd = (e) => { if (e.code === 'Space') { e.preventDefault(); if (!seg) pega(); } }, ku = (e) => { if (e.code === 'Space') up(); };
     addEventListener('keydown', kd); addEventListener('keyup', ku);
-    const solta = () => { removeEventListener('pointerup', up); removeEventListener('keydown', kd); removeEventListener('keyup', ku); bar.innerHTML = ''; linha.remove(); velhoEl.style.left = '50%'; velhoEl.style.top = '50%'; segurando = null; ocupado = false; };
+    const solta = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', kd); removeEventListener('keyup', ku); bar.innerHTML = ''; linha.remove(); velhoEl.style.left = '50%'; velhoEl.style.top = '50%'; segurando = null; ocupado = false; };
     const vel = () => (1 / (3 + medo / 25)) / (p.forca || 1) * (1 + .15 * Math.min(3, derrotas));
     const loop = (now) => {
       if (fim) return;
@@ -406,7 +415,8 @@ window.JOGOS10.medo = (root, c) => new Promise((resolve) => {
         if (!velhoMedo) { p.anel = clamp(p.anel + dt * vel() * (BOT() ? 20 : 1), 0, 1); velhoEl.style.left = (50 + dx * p.anel * .8) + '%'; velhoEl.style.top = (50 + dy * p.anel * .8) + '%'; }
         anel.style.strokeDashoffset = (289 * (1 - p.anel)).toFixed(1); linha.style.width = (Math.hypot(dx, dy) * p.anel) + '%';
         if (p.anel >= 1) { solta(); return esvazia(p); }
-      } else if (!primeira) {
+      } else if (comecou && !primeira && now - soltouT > 550) {
+        // soltou e não voltou a segurar: a pedra escapa (meio segundo de folga para o dedo)
         p.anel = p.anel / 2; p.d = Math.min(1, p.d + .3); say(t('escapou')); solta(); return;
       }
       requestAnimationFrame(loop);
@@ -417,7 +427,7 @@ window.JOGOS10.medo = (root, c) => new Promise((resolve) => {
     p.vazio = true; mudaMedo(-20); say('', 1);
     if (A.ctx && A.on) A.sfx('expulsao', .8, () => { A.hiss(1.6, 500, .5, .12); A.tone(220, 1.2, 'sine', .05, 0, .5); });
     c.registrar('medo_esvaziou', String(leva));
-    if (!explicou) { explicou = true; return veu([t('expl1'), t('expl2')], proxima); }
+    if (!explicou) { explicou = true; return veu([t('expl1'), t('expl2')], proxima, 'aheryn'); }
     proxima();
   }
   function proxima() {
@@ -426,9 +436,11 @@ window.JOGOS10.medo = (root, c) => new Promise((resolve) => {
     if (leva >= LEVAS.length) return termina();
     setTimeout(comeca, 900);
   }
-  function veu(linhas, depois) {
+  function veu(linhas, depois, quem, botao) {
     pausa = true; ocupado = 'veu';
-    const v = document.createElement('div'); v.className = 'jx-veu'; v.innerHTML = linhas.map((l) => `<p>${c.esc(l)}</p>`).join('') + `<button class="jx-b">${c.esc(t('seguir'))}</button>`;
+    const v = document.createElement('div'); v.className = 'jx-veu' + (quem ? ' fala' : '');
+    const cab = quem === 'aheryn' ? `<div class="quem"><i style="background-image:url('assets/images/rostos/aheryn-jogo.jpg')"></i>${c.esc(c.sub('{AH}'))}</div>` : '';
+    v.innerHTML = cab + linhas.map((l) => `<p>${c.esc(l)}</p>`).join('') + `<button class="jx-b">${c.esc(botao || t('seguir'))}</button>`;
     stage.appendChild(v); v.querySelector('button').onclick = () => { v.remove(); pausa = false; ocupado = false; depois && depois(); };
     if (BOT()) setTimeout(() => v.querySelector('button').click(), 20);
   }
