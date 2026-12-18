@@ -60,6 +60,8 @@ const apoio = C('Kronk apoiou o velho (c04)', (st) => st.f.lider !== 'kronk');
 const planoVelho = C('concordou com o plano dos cem passos', (st) => st.f.plano !== 'kronk');
 const planoKronk = C('discordou do plano dos cem passos', (st) => st.f.plano === 'kronk');
 const morreu = C('alguém morreu na praça', (st) => !!(st.f.mortos && st.f.mortos.length));
+const pakkVivo = C('o Pakk está vivo (os Grakh correram no tempo do velho)', (st) => !(st.f.mortos || []).includes('Pakk'));
+const segurou = C('o Kronk mandou lutar na praça: os velhos seguraram o bronze', (st) => st.escolhas.ordem === 'lutar');
 const bebeu2 = C('bebeu três goles (ressaca)', (st) => (st.f.bebeu || 0) >= 2);
 const viaLuz = C('no IX, o velho foi ao norte aceso', acesa);
 const semLuz = C('no IX, o velho apagou (ou sem o IX)', (st) => !acesa(st));
@@ -810,7 +812,9 @@ window.LIVRO = {
             T('{VELHO} cair. Os três velho cair.', '{VELHO} fall. The three old ones fall.'),
             T('Pakk ir atrás de {VELHO}, c’um pau pequeno, igual Kronk ir atrás de Hessa.', 'Pakk go after {VELHO}, with a small stick, the way Kronk go after Hessa.'),
             V('D18', T('Cheiro de Pakk parar.', 'Pakk smell stop.')),
-            T('Ikk puxar as cria pra escada. Ikk gritar.', 'Ikk pull the cubs to the stairs. Shouting.'),
+            T('Bronze parar pra tirar os velho. Um bronze, dois, três, parar no mesmo lugar.', 'Bronze stop to remove the old ones. One bronze, two, three, stop in the same place.'),
+            T('Ikk puxar as cria pra escada. Ikk gritar.', 'Ikk pull the cubs to the stairs. Ikk shout.'),
+            T('Todas as cria descer. Nenhuma ficar na praça.', 'All the cubs go down. Not one stay in the square.'),
           ] },
       ] } },
 
@@ -841,6 +845,7 @@ window.LIVRO = {
       texto: [
         T('Kronk ficar no alto da escada. Atrás, o escuro e o som dos Grakh descer. Na frente, o passo dos bronze.', 'Kronk stay at the top of the stairs. Behind, the dark and the sound of the Grakh going down. In front, the bronze step.'),
         T('No morro, nas treze seca, muita mão segurar Kronk atrás. Hoje Kronk ficar atrás sozinho.', 'On the hill, at thirteen dry seasons, many hands hold Kronk back. Today Kronk stay back alone.'),
+        se(segurou, T('Na praça, os velho segurar bronze. Menos bronze vir.', 'In the square, the old ones hold the bronze. Less bronze come.')),
         V('D19', T('Ninguém segurar. Kronk ficar porque Kronk querer.', 'Nobody hold. Kronk stay because Kronk want.')),
         se(lider, T('Kronk mandar nos Grakh. Quem mandar, ficar por último.', 'Kronk command the Grakh. Who command, stay last.')),
         se(apoio, T('O velho mandar correr. O velho num mandar Kronk ficar.', 'The old one say run. The old one not say Kronk stay.')),
@@ -900,7 +905,7 @@ window.LIVRO = {
         { id: 'igual', fala: true, voz: (st) => (disseNome(st) ? 'C-igual-nome' : 'C-igual'), txt: (st) => (disseNome(st) ? T('KRONK E AHERYN IGUAL AGORA.', 'KRONK AND AHERYN SAME NOW.') : T('KRONK E VELHO IGUAL AGORA.', 'KRONK AND OLD ONE SAME NOW.')), af: { ah: 1 }, aviso: AV.ah,
           resultado: [T('O velho olhar Kronk.', 'The old one look at Kronk.'), Q('ah', T('— Igual.', '— The same.')), T('Ele rir. De verdade, desta vez. Dente pequeno, todo pra fora.', 'He laugh. For real, this time. Small teeth, all showing.')] },
         { id: 'amassar', fala: true, txt: T('KRONK AMASSAR BRONZE. TODO.', 'KRONK CRUSH BRONZE. ALL.'), af: { lider: 1 }, aviso: AV.ah,
-          resultado: [Q('ah', T('— Você amassou seis. Faltam algumas centenas.', '— You crushed six. A few hundred to go.')), T('Ele encostar a mão no peito de Kronk outra vez. Mão num pesar quase nada.', 'He lay his hand on Kronk chest again. Hand weigh almost nothing.')] },
+          resultado: [se(C('não mandou lutar na praça', (st) => st.escolhas.ordem !== 'lutar'), Q('ah', T('— Você amassou seis. Faltam algumas centenas.', '— You crushed six. A few hundred to go.'))), se(segurou, Q('ah', T('— Você amassou cinco. Os seus velhos levaram o resto. Faltam algumas centenas.', '— You crushed five. Your old ones took the rest. A few hundred to go.'))), T('Ele encostar a mão no peito de Kronk outra vez. Mão num pesar quase nada.', 'He lay his hand on Kronk chest again. Hand weigh almost nothing.')] },
         { id: 'escolher', fala: true, txt: T('MALDIÇÃO SER O QUÊ?', 'CURSE BE WHAT?'), af: { ah: 1 }, aviso: AV.ah,
           resultado: [
             Q('ah', T('— É quando alguém te persegue por uma coisa que você não escolheu ser.', '— It is when someone hunts you for something you did not choose to be.')),
@@ -931,6 +936,7 @@ window.LIVRO = {
         V('D22', T('Debaixo da terra num ter sol. Kronk contar sono.', 'Under the earth no sun. Kronk count sleeps.')),
         T('Primeiro sono. Pedra lisa, comprida, sem fim. Nas parede, risco de luz fraca. Igual a pele do velho quando o velho pensar.', 'First sleep. Smooth stone, long, no end. On the walls, scratches of faint light. Like the old one skin when the old one think.'),
         T('Segundo sono. Água pingar. Uma cria chorar baixo. Ikk cantar pra cria, sem palavra.', 'Second sleep. Water drip. A cub cry low. Ikk sing to the cub, without words.'),
+        se(pakkVivo, T('Pakk andar no escuro atrás de Kronk. Pisar onde Kronk pisar. Kronk parar, Pakk parar.', 'Pakk walk in the dark behind Kronk. Step where Kronk step. Kronk stop, Pakk stop.')),
         T('O odre do velho acabar no segundo sono. Ele sacudir o odre vazio perto do ouvido. Guardar.', 'The old one skin run out on the second sleep. He shake the empty skin by his ear. Put it away.'),
         T('Terceiro sono. Atrás, longe, nada. Nenhum passo de bronze. O velho parar toda hora e ficar quieto, a cabeça baixa. Depois andar.', 'Third sleep. Behind, far, nothing. No bronze step. The old one stop all the time and stay quiet, head down. Then walk.'),
         se(morreu, T('No terceiro sono, uma velha tirar cinza dum couro. Cinza do último fogo, de cima da terra. Esfregar no braço de Kronk.', 'On the third sleep, an old one take ash out of a hide. Ash of the last fire, from above the ground. Rub it on Kronk arm.')),
@@ -1117,6 +1123,7 @@ window.LIVRO = {
         T('Água pingar da pedra. As cria aprender a lamber a parede.', 'Water drip from the stone. The cubs learn to lick the wall.'),
         T('O velho andar na frente, parar, ouvir. Às vez voltar e pegar outro buraco. Atrás, nenhum passo de bronze.', 'The old one walk in front, stop, listen. Sometimes go back and take another hole. Behind, no bronze step.'),
         T('As cria parar de chorar no escuro. Andar c’a mão na parede, igual o velho.', 'The cubs stop crying in the dark. Walk with a hand on the wall, like the old one.'),
+        se(pakkVivo, T('Pakk querer quebrar casca igual Kronk. Apertar. Casca num quebrar. Pakk morder a casca e dente de Pakk lascar. Kronk rir, Pakk rir junto.', 'Pakk want to crack shell like Kronk. Squeeze. Shell not crack. Pakk bite the shell and Pakk tooth chip. Kronk laugh, Pakk laugh with him.')),
         T('Kronk contar sono c’os dedo. Uma mão. Duas mão. Três mão. Dedo acabar. Kronk começar de novo.', 'Kronk count sleeps on his fingers. One hand. Two hands. Three hands. Fingers run out. Kronk start again.'),
       ] },
 
@@ -1132,6 +1139,7 @@ window.LIVRO = {
         T('Escada subir. Luz no alto. Branca. Luz demais.', 'Stairs go up. Light at the top. White. Too much light.'),
         { t: T('Lá fora, tudo branco. Chão branco. Céu branco. Coisa branca cair do céu, pequena.', 'Outside, all white. White ground. White sky. White things fall from the sky, small.'), fundo: { video: VID('neve-crias'), img: IMG('h02-vento'), dim: .35, clima: 'cinza' } },
         T('As cria parar na porta. Uma cria pôr a língua pra fora. Coisa branca derreter na língua. A cria rir. Depois todas.', 'The cubs stop at the doorway. One cub put its tongue out. White thing melt on the tongue. The cub laugh. Then all of them.'),
+        se(pakkVivo, T('Pakk num pôr a língua. Olhar Kronk primeiro. Kronk num pôr. Pakk num pôr.', 'Pakk not put his tongue out. Look at Kronk first. Kronk not put. Pakk not put.')),
         T('No último degrau, o velho puxar o ar, comprido.', 'On the last step, the old one pull in the air, long.'),
         Q('ah', T('— Gelunah. — Baixo, só pra ele.', '— Gelunah. — Low, only for himself.')),
       ] },
@@ -1253,21 +1261,21 @@ window.LIVRO = {
 
   // ---------------------------------------------------------------- o que este capítulo deixa (regra 14: cada chave diz quem a lê)
   estadoFinal: (st) => ({
-    maior: st.f.maior || null,          // lê: Cap. XI do Kronk (a pergunta do Maior continua, P69) e tela final
+    maior: st.f.maior || null,          // lê: tela final; capítulos seguintes do Kronk (a pergunta do Maior continua, P69)
     maiorAntes: polo6(st),              // lê: tela final (a troca de polo, D24)
-    lider: st.f.lider || 'aheryn',      // lê: Cap. XI do Kronk e do Aheryn (quem manda no bando, P9)
-    plano: st.f.plano || 'velho',       // lê: tela final; Cap. XI (o velho lembra que o Kronk discordou)
-    ordem: st.escolhas.ordem || null, mortos: st.f.mortos || [],   // lê: Cap. XI (quem falta no bando)
-    promessa: ({ amassar: 'amassar', ja: 'amassar-ja', melhor: 'nenhuma' })[st.escolhas.promessa] || null,   // lê: o próximo capítulo da Laura (o Assobio) e o do Kronk
-    ikk: af(st, 'ikk'), ikkFaixa: faixaIkk(st), romance: !!st.f.romance,   // lê: Cap. XI do Kronk (o romance, P106)
-    laco: af(st, 'ah'), gup: af(st, 'gup'), pakk: af(st, 'pakk'),          // lê: Cap. XI (Kronk e o velho; o Gup)
-    bebeu: st.f.bebeu || 0, maldicao: st.escolhas.maldicao || null, maoPeito: st.escolhas.maoPeito || null,   // lê: Cap. XI do Aheryn (o vínculo)
-    medoKronk: st.escolhas.suor || null, escuro: st.escolhas.escuro || null, hessaSer: st.escolhas.hessaSer || null,   // lê: tela final; Cap. XI do Kronk
+    lider: st.f.lider || 'aheryn',      // lê: capítulos seguintes do Kronk e do Aheryn (quem manda no bando, P9)
+    plano: st.f.plano || 'velho',       // lê: tela final; capítulos seguintes (o velho lembra que o Kronk discordou)
+    ordem: st.escolhas.ordem || null, mortos: st.f.mortos || [],   // lê: capítulos seguintes (quem falta no bando)
+    promessa: ({ amassar: 'amassar', ja: 'amassar-ja', melhor: 'nenhuma' })[st.escolhas.promessa] || null,   // lê: capítulos seguintes da Laura (o Assobio) e do Kronk
+    ikk: af(st, 'ikk'), ikkFaixa: faixaIkk(st), romance: !!st.f.romance,   // lê: capítulos seguintes do Kronk (o romance, P106)
+    laco: af(st, 'ah'), gup: af(st, 'gup'), pakk: af(st, 'pakk'),          // lê: capítulos seguintes (Kronk e o velho; o Gup)
+    bebeu: st.f.bebeu || 0, maldicao: st.escolhas.maldicao || null, maoPeito: st.escolhas.maoPeito || null,   // lê: capítulos seguintes do Aheryn (o vínculo)
+    medoKronk: st.escolhas.suor || null, escuro: st.escolhas.escuro || null, hessaSer: st.escolhas.hessaSer || null,   // lê: tela final; capítulos seguintes do Kronk
     casca: st.escolhas.casca || null, pedaco: st.escolhas.pedaco || null,
-    gromm: gromm(st),                   // lê: Cap. XI (Gromm vivo ou morto, conforme o Cap. I)
-    nuuk: st.escolhas.nuuk || null,     // lê: Cap. XI (como o Kronk conheceu o Nuuk; os Aug)
+    gromm: gromm(st),                   // lê: capítulos seguintes (Gromm vivo ou morto, conforme o Cap. I)
+    nuuk: st.escolhas.nuuk || null,     // lê: capítulos seguintes (como o Kronk conheceu o Nuuk; os Aug)
     frioNaoBate: true, tacetsCacam: true,   // fixos: lê o resto do livro
-    nariz: st.nariz.slice(),               // lê: o próximo capítulo do Kronk (o índice continua)
+    nariz: st.nariz.slice(),               // lê: o próximo capítulo do Kronk, qualquer que seja (o índice continua)
     jogos: st.jogos, escolhas: st.escolhas,
   }),
 
@@ -1297,7 +1305,7 @@ window.LIVRO = {
     if (st.escolhas.escuro) notas.push(t(T('Laje: sentou do seu lado “por causa do frio”, e sabe que você tem a mesma maldição que ele.', 'Slab: sat beside you “because of the cold”, and knows you carry the same curse he does.')));
     const mt = st.f.mortos || [];
     notas.push(!mt.length ? t(T('Na praça: ninguém ficou para trás.', 'In the square: no one was left behind.'))
-      : st.escolhas.ordem === 'lutar' ? t(T('Na praça: {VELHO}, três velhos e o Pakk não chegaram à escada.', 'In the square: {VELHO}, three old ones and Pakk did not reach the stairs.'))
+      : st.escolhas.ordem === 'lutar' ? t(T('Na praça: {VELHO}, três velhos e o Pakk não chegaram à escada. Seguraram o bronze: menos bronze chegou a você.', 'In the square: {VELHO}, three old ones and Pakk did not reach the stairs. They held the bronze: less bronze reached you.'))
         : t(T('Na praça: dois velhos e o Pakk não chegaram à escada.', 'In the square: two old ones and Pakk did not reach the stairs.')));
     if (st.escolhas.casca === 'gup') notas.push(t(T('Gup: achou o bicho de casca sozinho.', 'Gup: found the shelled beast on his own.')));
     if (prometeu(st, 'voltar')) notas.push(t(T('Gup: você prometeu voltar. Voltou.', 'Gup: you promised to come back. You did.')));

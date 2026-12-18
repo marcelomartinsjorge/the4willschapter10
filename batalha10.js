@@ -137,7 +137,7 @@ window.BATALHA10 = function (root, c) {
 
     // ---------- o que o capítulo trouxe
     const fome0 = st.fome || 0, faminto = fome0 >= 60, ressaca = (st.f.bebeu || 0) >= 2;
-    const hpMax = (faminto ? 9 : fome0 >= 35 ? 10 : 12) - (ressaca ? 1 : 0), furia0 = 15 + (st.f.lider === 'kronk' ? 10 : 0) + (ressaca ? 10 : 0);
+    const hpMax = (faminto ? 9 : fome0 >= 35 ? 10 : 12) - (ressaca ? 1 : 0), furia0 = 15 + (st.f.lider === 'kronk' ? 10 : 0) + (ressaca ? 10 : 0) + (st.escolhas.ordem === 'lutar' ? 20 : 0);   // quem viu os velhos caírem na praça chega com raiva
     const caminho = !!st.f.caminho, ikk = (st.af.ikk || 0) >= 2, dorgh = (st.af.dorgh || 0) >= 2;
     const extras = [];
     if (st.f.agua === 'patrulha') extras.push('arqueiro');
@@ -193,7 +193,8 @@ window.BATALHA10 = function (root, c) {
     const bgs = cfg.telas.map((s) => { const im = new Image(); im.src = s; return im; });
 
     // as ondas de cada tela (§9.4 do roteiro)
-    const TELAS = [[{ lista: ['tacet'] }, { lista: ['tacet', 'tacet'], max: 2 }, { lista: ['tacet', 'tacet', 'tacet'], max: 3 }]];
+    // os velhos que lutaram na praça seguraram um bronze: a segunda leva vem com um só
+    const TELAS = [[{ lista: ['tacet'] }, st.escolhas.ordem === 'lutar' ? { lista: ['tacet'], max: 1 } : { lista: ['tacet', 'tacet'], max: 2 }, { lista: ['tacet', 'tacet', 'tacet'], max: 3 }]];
     void caminho; void ikk; void dorgh; void extras;
     // ---------- o compasso: três passos e um silêncio, o mesmo para todos
     const PASSO = .45; let SIL = .55, c0 = 0, ultPasso = -1, tacets = 0, joelhos = 0, duplos = 0, ensinouSil = false, ensinouFaisca = false, ensinouJoelho = false, ensinouCai = false, jaPesou = false, ensinouOlho = false;
