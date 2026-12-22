@@ -23,13 +23,34 @@
    ========================================================================== */
 (() => {
 'use strict';
+// v6.12 (do Cap. IV v13) · app fora da tela: o relógio e os temporizadores dos jogos e da narração congelam e continuam de onde pararam
+(() => {
+  const real = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window), setT = window.setTimeout.bind(window), clrT = window.clearTimeout.bind(window);
+  let fora = 0, desde = document.hidden ? real() : null, seq = 1e6; const vivos = new Map();
+  const agora = () => (desde != null ? desde : real()) - fora;
+  try { performance.now = agora; } catch (e) { return; }
+  window.requestAnimationFrame = (cb) => raf(() => cb(agora()));   // o quadro usa o mesmo relógio que o jogo
+  const arma = (id, o) => { o.ini = real(); o.nat = setT(() => { vivos.delete(id); o.fn(...o.args); }, o.resta); };
+  window.setTimeout = (fn, ms, ...args) => { if (typeof fn !== 'function') return setT(fn, ms); const id = ++seq, o = { fn, args, resta: Math.max(0, +ms || 0), nat: null, ini: 0 }; vivos.set(id, o); if (desde == null) arma(id, o); return id; };
+  window.clearTimeout = (id) => { const o = vivos.get(id); if (o) { clrT(o.nat); vivos.delete(id); } else clrT(id); };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (desde == null) { desde = real(); vivos.forEach((o) => { clrT(o.nat); o.resta = Math.max(0, o.resta - (desde - o.ini)); }); } }
+    else if (desde != null) { fora += real() - desde; desde = null; vivos.forEach((o, id) => arma(id, o)); }
+  });
+})();
+// celular: tela estreita ou baixa recebe a versão leve (1280 px, WebP) das imagens grandes
+const TELA_PEQ = matchMedia('(max-width: 900px), (max-height: 500px)').matches;
+const LEVES = new Set(["a01-acampamento", "a01-gup-dente", "a02-velho-odre", "a05-ikk-rastro", "a06-ikk-pergunta", "b01-carcaca", "b01-fungar", "b03-mata-leao", "b04-arrastar", "b05-gup-canela", "c01-cortar-ronco", "c02a-gole", "c02a-vinho", "c02b-ikk-faca", "c02b-maos", "c02b-pakk", "c03-banquete", "c03-banquete-rruk", "c04-apoio", "c04-lider", "c04-velho-fala", "c05-noite", "c05-testa", "capa", "cartao-1", "cartao-3", "cartao-4", "codex-aug", "codex-cidades-espelho", "codex-glaciar-oco", "codex-manto-branco", "codex-possuidos", "codex-ronco", "codex-tacets", "codex-verthane", "d01-marcha", "d03-floresta-morta", "d04-cidade", "d04-oficina", "d04-olhar", "d05-degrau-vazio", "d05-praca-corrida", "d06-gup-degrau", "e01-alto-da-escada", "e03-porta", "e04-escuro", "escada-plate", "f01-galeria", "f02-gup-casca", "f02-ikk-escuro", "f02-kronk-casca", "f03-velho-encostado", "g01-tunel", "g02-ossos", "g05-ultimo", "g06-depois", "h01-saida", "h02-ikk-neve", "h02-vento", "h03-glaciar", "h04-boca", "ikk-pedra", "medo-tabuleiro", "possuido-1", "possuido-2", "possuido-3", "possuido-4", "ronco-arena"]);
+const leve = (u) => { if (!TELA_PEQ || !u) return u; const m = /^assets\/images\/([^/]+)\.jpg$/.exec(u); return m && LEVES.has(m[1]) ? 'assets/images/m/' + m[1] + '.webp' : u; };
+window.AQV_LEVE = leve;
 const L = window.LIVRO, CFG = window.CHAPTER_CONFIG || {}, CODEX = CFG.codex || {}, ZONES = Object.assign({}, CFG.zones || {}, L.zonas || {});
 const SUPA = { url: 'https://qoxvlgscpljsrybywivf.supabase.co', key: 'sb_publishable_XvoczGgXZGAezAmabNUBrQ_r25L-7ga' };
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const H264 = !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"');
 const vsrc = (u) => (H264 || !/\.mp4$/.test(u) ? u : u.replace(/\.mp4$/, '.webm'));
-const SAVE_KEY = 'livro_' + L.id;
+const T10 = !!window.__TESTE10;   // ?teste=1: salvamento à parte e sem estatística
+const SAVE_KEY = 'livro_' + L.id + (T10 ? '_teste' : '');
 let LANG = 'en'; try { LANG = localStorage.getItem('livro_lang') || 'en'; } catch (e) {}
 const EN = window.LIVRO_EN || {};
 const tr = (t) => (LANG === 'en' && t != null ? (EN[t] != null ? EN[t] : t) : t);
@@ -140,27 +161,33 @@ const A = {
 const bgWrap = $('#bg');
 let bgKey = '';
 const resolveFundo = (p) => (st.fundoPag && st.fundoPag[p.id]) || (typeof p.fundo === 'function' ? p.fundo(st) : p.fundo);
+// foco próprio para o celular em pé: onde está o assunto de cada imagem (0 a 1)
+const RETRATO = {"glaciar-nuuk": 0.42, "mata-leao": 0.45, "neve-crias": 0.45, "oficina-tacets": 0.35, "porta-luz": 0.48, "possuido-escuro": 0.52, "ronco-emboscada": 0.53, "tacet-vira": 0.48, "a01-acampamento": 0.35, "a01-gup-dente": 0.5, "a02-velho-odre": 0.38, "a05-ikk-rastro": 0.68, "a06-ikk-pergunta": 0.69, "b01-carcaca": 0.4, "b01-fungar": 0.45, "b03-mata-leao": 0.6, "b04-arrastar": 0.35, "b05-gup-canela": 0.36, "c01-cortar-ronco": 0.4, "c02a-gole": 0.45, "c02a-vinho": 0.38, "c02b-ikk-faca": 0.48, "c02b-maos": 0.6, "c02b-pakk": 0.3, "c03-banquete": 0.5, "c03-banquete-rruk": 0.5, "c04-apoio": 0.5, "c04-lider": 0.5, "c04-velho-fala": 0.45, "c05-noite": 0.36, "c05-testa": 0.6, "capa": 0.5, "cartao-1": 0.4, "cartao-3": 0.5, "cartao-4": 0.68, "codex-aug": 0.52, "codex-cidades-espelho": 0.45, "codex-glaciar-oco": 0.42, "codex-manto-branco": 0.62, "codex-possuidos": 0.45, "codex-ronco": 0.6, "codex-tacets": 0.52, "codex-verthane": 0.5, "d01-marcha": 0.44, "d03-floresta-morta": 0.68, "d04-cidade": 0.48, "d04-oficina": 0.42, "d04-olhar": 0.5, "d05-degrau-vazio": 0.35, "d05-praca-corrida": 0.45, "d06-gup-degrau": 0.52, "e01-alto-da-escada": 0.49, "e03-porta": 0.52, "e04-escuro": 0.5, "f01-galeria": 0.47, "f02-gup-casca": 0.5, "f02-ikk-escuro": 0.48, "f02-kronk-casca": 0.5, "f03-velho-encostado": 0.45, "g01-tunel": 0.68, "g02-ossos": 0.42, "g05-ultimo": 0.45, "g06-depois": 0.3, "h01-saida": 0.52, "h02-ikk-neve": 0.42, "h02-vento": 0.42, "h03-glaciar": 0.62, "h04-boca": 0.48, "ikk-pedra": 0.48};
+const nomeFundo = (f) => ((f.video || f.img || '') + '').split('/').pop().replace(/\.(jpg|mp4)$/, '');
+const focoDe = (f) => { const base = f.foco || '50% 40%'; if (innerHeight <= innerWidth) return base; const n = nomeFundo(f), c = RETRATO[n]; if (c == null) return base; const fr = Math.min(.95, (innerWidth / (innerHeight * .62)) / 1.785); return Math.round(100 * Math.max(0, Math.min(1, (c - fr / 2) / (1 - fr)))) + '% ' + (base.split(' ')[1] || '40%'); };
 function setFundo(f) {
   if (!f) return; const key = JSON.stringify(f); if (key === bgKey) return; bgKey = key;
   const layer = document.createElement('div');
   layer.className = 'bgl kb-' + (f.kb || 'in') + (f.tint ? ' tint-' + f.tint : '');
   layer.style.setProperty('--dim', f.dim != null ? f.dim : .5);
-  layer.style.setProperty('--foco', f.foco || '50% 40%');
+  layer._f = f; layer.style.setProperty('--foco', focoDe(f));
   if (f.filtro) layer.style.setProperty('--filtro', f.filtro);
   if (f.video || f.clip) {
     const v = document.createElement('video'); v.src = vsrc(f.video || f.clip); v.muted = true; v.loop = !f.umaVez; v.playsInline = true; v.setAttribute('playsinline', ''); v.autoplay = true;
-    v.style.objectPosition = f.foco || '50% 40%'; v.className = 'img';
-    if (f.img) v.poster = f.img; layer.appendChild(v); v.play().catch(() => {});
+    v.style.objectPosition = focoDe(f); v.className = 'img';
+    if (f.img) v.poster = leve(f.img); layer.appendChild(v); v.play().catch(() => {});
     // o som do próprio vídeo (extraído para sfx), tocado junto com ele
     if (f.som && A.ctx && A.on) A.sfx(f.som, f.somV != null ? f.somV : .7);
-  } else { const im = document.createElement('div'); im.className = 'img'; im.style.backgroundImage = `url("${f.img}")`; layer.appendChild(im); }
+  } else { const im = document.createElement('div'); im.className = 'img'; im.style.backgroundImage = `url("${leve(f.img)}")`; layer.appendChild(im); }
   // a máscara da fome: só a comida e a água ficam com cor quando a imagem perde a cor
   if (f.mascara && f.img && !f.video && !f.clip) {
-    const c = document.createElement('div'); c.className = 'img cor'; c.style.backgroundImage = `url("${f.img}")`;
+    const c = document.createElement('div'); c.className = 'img cor'; c.style.backgroundImage = `url("${leve(f.img)}")`;
     c.style.webkitMaskImage = c.style.maskImage = `url("${f.mascara}")`; layer.appendChild(c);
   }
   bgWrap.appendChild(layer);
-  document.body.classList.toggle('lado-dir', f.lado === 'dir');
+  // celular deitado: o painel fica do lado oposto ao assunto da imagem
+  const nomeF = nomeFundo(f), deitado = innerHeight <= 480 && innerWidth > innerHeight;
+  document.body.classList.toggle('lado-dir', deitado && RETRATO[nomeF] != null ? RETRATO[nomeF] <= .5 : f.lado === 'dir');
   Clima.set(f.clima || null);
   requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('on')));
   const olds = [...bgWrap.children].filter((c) => c !== layer);
@@ -265,7 +292,7 @@ function linkify(text) {
 }
 function abrirCodex(id) {
   const c = CODEX[id]; if (!c) return; const t = c[LANG] || c.pt || c.en; let pg = 0;
-  const m = $('#codex'); $('#cxImg').style.backgroundImage = `url("${c.image}")`; $('#cxEye').textContent = t.eyebrow || ''; $('#cxTitle').textContent = t.title;
+  const m = $('#codex'); $('#cxImg').style.backgroundImage = `url("${leve(c.image)}")`; $('#cxEye').textContent = t.eyebrow || ''; $('#cxTitle').textContent = t.title;
   const draw = () => { $('#cxText').innerHTML = t.pages[pg].map((p) => `<p>${esc(p)}</p>`).join(''); $('#cxPg').textContent = `${pg + 1} / ${t.pages.length}`; $('#cxPrev').disabled = pg === 0; $('#cxNext').disabled = pg === t.pages.length - 1; };
   $('#cxPrev').onclick = () => { pg--; draw(); }; $('#cxNext').onclick = () => { pg++; draw(); };
   draw(); m.classList.add('show'); A.tone(330, .5, 'sine', .03);
@@ -274,7 +301,7 @@ document.addEventListener('click', (e) => { const g = e.target.closest('.gloss')
 $('#cxClose').onclick = () => $('#codex').classList.remove('show');
 
 // o rosto de quem vai lembrar: o primeiro nome que aparece no aviso
-const ROSTOS = { Ikk: 'ikk', Gup: 'gup', Tukk: 'tukk', Rruk: 'rruk', Laje: 'aheryn', Slab: 'aheryn', Nuuk: 'nuuk', Bando: null };
+const ROSTOS = { Ikk: 'ikk', Gup: 'gup', Tukk: 'tukk', Rruk: 'rruk', Laje: 'aheryn', Aheryn: 'aheryn', Slab: 'aheryn', Nuuk: 'nuuk', Bando: null };
 const rostoDe = (t) => { let best = null, bi = 1e9; Object.keys(ROSTOS).forEach((n) => { const i = String(t).indexOf(n); if (i >= 0 && i < bi) { bi = i; best = ROSTOS[n]; } }); return best ? 'assets/images/rostos/' + best + '.jpg' : null; };
 const rostoHTML = (src, cls = 'rosto') => (src ? `<i class="${cls}" style="background-image:url('${src}')"></i>` : '');
 function toast(t) { const el = document.createElement('div'); el.className = 'toast'; const r = rostoDe(t); if (r) { el.classList.add('com-rosto'); el.innerHTML = rostoHTML(r) + `<span>${esc(t)}</span>`; } else el.textContent = t; $('#toasts').appendChild(el); A.aviso(); setTimeout(() => el.classList.add('out'), 3800); setTimeout(() => el.remove(), 4600); }
@@ -416,6 +443,7 @@ function segurador(opt) {
 
 // ---------------------------------------------------------------- estatísticas (Supabase)
 function registrar(escolha, opcao) {
+  if (T10) return;
   fetch(`${SUPA.url}/rest/v1/livro_escolhas?on_conflict=sessao,capitulo,escolha`, {
     method: 'POST', headers: { apikey: SUPA.key, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
     body: JSON.stringify({ capitulo: L.id, escolha: String(escolha).slice(0, 40), opcao: String(opcao).slice(0, 40), sessao: st.sessao }),
@@ -703,6 +731,10 @@ function abreEscolha(p) {
       setTimeout(() => requestAnimationFrame(vai), 450);
     }
     b.style.left = x + 'px'; b.style.top = y + 'px';
+    // v6.12 · celular em pé: a barriga nasce em cima do painel, à direita, e não cobre opção nem Próxima
+    if (toque && innerHeight > innerWidth) { const poe = () => { if (!b.isConnected) return; b.style.left = (innerWidth - b.offsetWidth - 14) + 'px'; b.style.top = Math.max(70, panel.getBoundingClientRect().top - b.offsetHeight - 12) + 'px'; }; poe(); if (window.ResizeObserver) { const ro = new ResizeObserver(() => (b.isConnected ? poe() : ro.disconnect())); ro.observe(panel); } }
+    // celular deitado: a barriga nasce fora do painel, por cima da imagem (antes cobria a opção do meio)
+    if (toque && innerWidth > innerHeight) { const r = panel.getBoundingClientRect(), livre = r.left > innerWidth - r.right; b.style.maxWidth = Math.max(180, (livre ? r.left : innerWidth - r.right) - 28) + 'px'; b.style.left = (livre ? 14 : r.right + 14) + 'px'; b.style.top = (innerHeight - b.offsetHeight - 26 - 74 * j) + 'px'; }
     requestAnimationFrame(() => b.classList.add('on'));
     A.ronco(.9);
     setTimeout(() => { b.onclick = () => escolher(p, o.id); }, BOT() ? 0 : 380);   // o mesmo toque que abriu não escolhe
@@ -768,15 +800,18 @@ function escolher(p, id) {
 // ---------------------------------------------------------------- minijogos (window.JOGOS6 e window.BATALHA6)
 let overlay = $('#mg');
 function renovaOverlay() { const n = overlay.cloneNode(false); n.className = ''; n.innerHTML = ''; overlay.replaceWith(n); overlay = n; }
-function abreOverlay(cls) { renovaOverlay(); overlay.className = 'show ' + cls; document.body.classList.add('mg-on'); return overlay; }
-function fechaOverlay() { renovaOverlay(); document.body.classList.remove('mg-on', 'mg-fome'); }
+function abreOverlay(cls) { renovaOverlay(); overlay.className = 'show ' + cls; document.body.classList.add('mg-on'); fundoVideos(false); return overlay; }
+function fechaOverlay() { renovaOverlay(); document.body.classList.remove('mg-on', 'mg-fome'); if (!document.hidden) fundoVideos(true); }
+const fundoVideos = (on) => document.querySelectorAll('#bg video').forEach((v) => { if (on) v.play().catch(() => {}); else v.pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { fundoVideos(false); if (A.ctx && A.ctx.state === 'running') A.ctx.suspend().catch(() => {}); } else { if (!document.body.classList.contains('mg-on')) fundoVideos(true); if (A.ctx && A.on !== false && A.ctx.state === 'suspended') A.ctx.resume().catch(() => {}); } });
+addEventListener('resize', () => document.querySelectorAll('.bgl').forEach((l) => { if (!l._f) return; const x = focoDe(l._f); l.style.setProperty('--foco', x); const v = l.querySelector('video'); if (v) v.style.objectPosition = x; }));
 const ctxJogo = (p) => ({ lang: LANG, A, st, tr, U, p, paras, esc, linkify, vsrc, L, toast: (t) => toast(tr(t)), registrar, salvar, cheiro, mudaFome, fomeAlta, nomeCheiro, sub,
   narrate: (n, fila) => { if (A.ctx && A.on) A.narrate(vozUrl(n), null, fila); },
   gesto: (root, icone, tipo) => { tipo = tipo || p.minijogo; const s = (U('gestoSub') || {})[tipo]; return gesto(root, icone, (U('gesto') || {})[tipo] || '', typeof s === 'function' ? s(st) : s || ''); } });
 function renderMinijogo(p) {
   const tipo = p.minijogo, done = st.feitos['mg:' + p.id];
   if (done) { appendParas(p.depois); return true; }
-  const dica = typeof U('dica')[tipo] === 'function' ? U('dica')[tipo](st) : U('dica')[tipo];
+  const dica = '';   // cada jogo tem a sua mgDica na página
   const vb = (U('verboDe') || {})[tipo];
   const nome = (typeof p.mgNome === 'function' ? tr(p.mgNome(st)) : p.mgNome ? tr(p.mgNome) : null) || U('mg')[tipo];
   box.innerHTML = `<p class="eyebrow">${U('momento')}</p><button class="opt jogar" id="mgGo"><span class="k">▶</span><span class="tx">${vb ? `<span class="verbo v-${vb}">${esc(U('verbo')[vb])}</span>` : ''}${esc(nome)}</span></button><p class="dica">${esc(tr(p.mgDica) || dica || '')}</p>`;
@@ -839,6 +874,7 @@ panel.addEventListener('touchend', (e) => {
 
 // ---------------------------------------------------------------- resumo final (estilo Telltale)
 function guardaEstado() {
+  if (T10) return;   // o teste não mexe no que os outros capítulos leem
   try {
     const todos = JSON.parse(localStorage.getItem('aqv_estado') || '{}');
     todos.v = 1;
@@ -878,6 +914,7 @@ function calculaPontos() {
   return st.pontos;
 }
 async function enviaPontos(pt) {
+  if (T10) return null;
   const j = jogadorId(); if (!j) return null;
   const rpc = (cap, pontos, detalhes) => fetch(`${SUPA.url}/rest/v1/rpc/livro_salva_pontos`, {
     method: 'POST', headers: { apikey: SUPA.key, 'Content-Type': 'application/json' },
@@ -910,7 +947,7 @@ async function resumo() {
   const pil = $('#rsPilares');
   if (pil) pil.innerHTML = R.pilares && R.pilares.length ? `<p class="eyebrow">${esc(R.pilaresT)}</p>` + R.pilares.map((x) => `<div class="rs-pilar"><h4>${esc(x.titulo)}</h4><p class="feito">${esc(x.feito)}</p>${x.volta ? `<p class="volta">${esc(x.volta)}</p>` : ''}</div>`).join('') : '';
   const rv = R.revela;
-  $('#rsRevela').innerHTML = !rv ? '' : `<div class="kcard"><div class="kimg" style="background-image:url('${rv.img}')"></div><div class="ktx"><p class="eyebrow">${esc(rv.olho)}</p><h3>${esc(rv.nome)}</h3><p class="ksub">${esc(rv.titulo)}</p>${[].concat(rv.texto).map((t) => `<p class="ktexto">${esc(t)}</p>`).join('')}</div></div>`;
+  $('#rsRevela').innerHTML = !rv ? '' : `<div class="kcard"><div class="kimg" style="background-image:url('${leve(rv.img)}')"></div><div class="ktx"><p class="eyebrow">${esc(rv.olho)}</p><h3>${esc(rv.nome)}</h3><p class="ksub">${esc(rv.titulo)}</p>${[].concat(rv.texto).map((t) => `<p class="ktexto">${esc(t)}</p>`).join('')}</div></div>`;
   $('#rsRevela').classList.toggle('card', !!rv);
   $('#rsRel').innerHTML = R.notas.map((r) => { const rs = rostoDe(String(r).split(':')[0]); return `<li class="${rs ? 'com-rosto' : ''}">${rostoHTML(rs)}<span>${esc(r)}</span></li>`; }).join('');
   $('#rsPerfil').innerHTML = R.nariz && R.nariz.length ? `<p class="eyebrow">${U('narizT')}</p><ul class="rs-nariz">${R.nariz.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
@@ -934,7 +971,7 @@ function aplicaIdioma() {
   document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'en';
   document.querySelectorAll('.lang').forEach((b) => { b.textContent = LANG === 'pt' ? 'EN' : 'PT'; b.setAttribute('aria-label', LANG === 'pt' ? 'Read in English' : 'Ler em português'); });
   $('#cvEye').textContent = U('coverEye'); $('#cvSub').textContent = LANG === 'en' ? L.subtituloEn : L.subtitulo; $('#cvLede').textContent = U('coverLede');
-  $('#cvGo').textContent = salvo && salvo.i > 0 ? U('coverRestart') : U('coverGo'); $('#cvCont').textContent = U('coverCont'); $('#cvHint').textContent = U('coverHint');
+  $('#cvGo').textContent = salvo && salvo.i > 0 ? U('coverRestart') : U('coverGo'); $('#cvCont').textContent = U('coverCont'); $('#cvHint').textContent = matchMedia('(pointer: coarse)').matches ? U('coverHint').replace(', com a seta →', '').replace(', the → key,', '') : U('coverHint');
   $('.tl .cap').textContent = U('capN'); $('#rhead').textContent = `${L.titulo} · ${LANG === 'en' ? L.subtituloEn : L.subtitulo}`;
   $('#narizBtn').title = U('narizT') + ' (N)';
   $('#rsEye').textContent = U('fimCap'); $('#rsH').textContent = U('ficou'); $('#rsSuas').textContent = U('suas'); $('#rsReler').textContent = U('reler');

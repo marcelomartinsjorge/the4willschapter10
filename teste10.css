@@ -1,0 +1,5 @@
+/* ?teste=1 · a gaveta */
+#t10 { position: fixed; left: 0; top: 44%; z-index: 300; font-family: var(--sans); }
+#t10b { font-size: 11px; background: #6b4a16; color: #fff; border: 0; border-radius: 0 8px 8px 0; opacity: .75; writing-mode: vertical-rl; padding: 10px 4px; }
+#t10m { position: absolute; left: 26px; top: -190px; width: 236px; max-height: 76vh; overflow: auto; padding: 8px; background: #0f0c08; border: 1px solid #6b4a16; display: grid; gap: 5px; } #t10m[hidden] { display: none; }
+#t10m button { padding: 10px; text-align: left; background: #241b10; color: #fff; border: 0; font-size: 14px; }

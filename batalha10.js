@@ -126,7 +126,7 @@ window.BATALHA10 = function (root, c) {
     let pausaCtl = !BOT() && !!cfg.controles;
     if (pausaCtl) {
       const k = cfg.controles, d = document.createElement('div'); d.className = 'bt-ctl';
-      d.innerHTML = `<div class="bt-ctl-c"><h3>${c.esc(tr(k.titulo))}</h3><dl>${k.linhas.map(([a, b]) => `<dt>${c.esc(tr(a))}</dt><dd>${c.esc(tr(b))}</dd>`).join('')}</dl><p>${c.esc(tr(k.dica))}</p><button class="bt-ctl-b">${c.esc(tr(k.lutar))}</button></div>`;
+      d.innerHTML = `<div class="bt-ctl-c"><h3>${c.esc(tr(k.titulo))}</h3><dl>${k.linhas.map(([a, b]) => `<dt>${c.esc(tr(a))}</dt><dd>${c.esc(matchMedia('(pointer: coarse)').matches ? tr(b).split(' · ')[0] : tr(b))}</dd>`).join('')}</dl><p>${c.esc(tr(k.dica))}</p><button class="bt-ctl-b">${c.esc(tr(k.lutar))}</button></div>`;
       root.appendChild(d);
       const vai = () => { if (!pausaCtl) return; pausaCtl = false; d.remove(); removeEventListener('keydown', vaiK); };
       const vaiK = (e) => { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); vai(); } };
@@ -185,11 +185,13 @@ window.BATALHA10 = function (root, c) {
     };
 
     // ---------- estado
-    const K = { tipo: 'kronk', x: 260, dir: 1, est: 'guarda', a: 'guarda', f: 0, t: 0, hp: hpMax, inv: 0, cai: 0, vx: 0, fol: 100, folT: 1, esqT: -9 };
+    const TOQ = matchMedia('(pointer: coarse)').matches, X0 = TOQ ? 440 : 260;   // no toque, o polegar esquerdo tampava o Kronk na borda
+    let VW = W, camX = 0;   // celular em pé: a câmera mostra 860 px do mundo e segue o Kronk
+    const K = { tipo: 'kronk', x: X0, dir: 1, est: 'guarda', a: 'guarda', f: 0, t: 0, hp: hpMax, inv: 0, cai: 0, vx: 0, fol: 100, folT: 1, esqT: -9 };
     let vidas = 3;
     let furia = furia0, furiaMax = furia0, mortos = 0, golpes = 0, quedas = 0, tempo = 0, fim = false;
     let inimigos = [], flechas = [], parts = [], pocas = [], arcos = [], lento = 0, ensinouCheiro = false, flashB = 0, tela = 0, ondaI = 0, fase = 'luta', fila = [], seta = false, slide = 0, hitstop = 0, shake = 0, shakeM = 0, regen = 0, respT = 0, semLuta = 0, dorTela = 0;
-    const quedasOnda = {}; let facil = 1;
+    const quedasOnda = {}; let facil = 1, empurroes = 0, ensinouEmp = false; const mancando = ((st.jogos.chiado || {}).mordidas || 0) >= 2;
     const bgs = cfg.telas.map((s) => { const im = new Image(); im.src = s; return im; });
 
     // as ondas de cada tela (§9.4 do roteiro)
@@ -197,7 +199,7 @@ window.BATALHA10 = function (root, c) {
     const TELAS = [[{ lista: ['tacet'] }, st.escolhas.ordem === 'lutar' ? { lista: ['tacet'], max: 1 } : { lista: ['tacet', 'tacet'], max: 2 }, { lista: ['tacet', 'tacet', 'tacet'], max: 3 }]];
     void caminho; void ikk; void dorgh; void extras;
     // ---------- o compasso: três passos e um silêncio, o mesmo para todos
-    const PASSO = .45; let SIL = .55, c0 = 0, ultPasso = -1, tacets = 0, joelhos = 0, duplos = 0, ensinouSil = false, ensinouFaisca = false, ensinouJoelho = false, ensinouCai = false, jaPesou = false, ensinouOlho = false;
+    let PASSO = .45, SIL = .55, c0 = 0, ultPasso = -1, tacets = 0, joelhos = 0, duplos = 0, ensinouSil = false, ensinouFaisca = false, ensinouJoelho = false, ensinouCai = false, jaPesou = false, ensinouOlho = false;
     const ciclo = () => 3 * PASSO + SIL;
     const fasec = () => { const P = ciclo(); return (((tempo - c0) % P) + P) % P; };
     const passoAtual = () => { const f = fasec(); return f < 3 * PASSO ? Math.floor(f / PASSO) : 3; };
@@ -214,8 +216,9 @@ window.BATALHA10 = function (root, c) {
       return e;
     }
     function comecaOnda() {
+      { PASSO = [.5, .45, .39][ondaI] || .45; SIL = [.62, .55, .5][ondaI] || .55; if (quedasOnda[chave()] >= 2) SIL += .1; }   // cada leva marcha mais depressa: o ouvido acompanha
       const o = TELAS[tela][ondaI]; fila = o.lista.map((t, i) => ({ t, i })); o._spawn = tempo; c0 = tempo;
-      if (ondaI === 0 && !o._ensinou) { o._ensinou = true; legenda(cfg.legendas.nariz, 2600); setTimeout(() => { if (!fim) legenda(cfg.legendas.compasso, 2600); }, 2900); } o._ikk = false; o._dorgh = false; o._fim = false; o._lanca = false;
+      if (ondaI === 0 && !o._ensinou) { o._ensinou = true; legenda(mancando && cfg.legendas.manca ? cfg.legendas.manca : cfg.legendas.nariz, 2600); setTimeout(() => { if (!fim) legenda(cfg.legendas.compasso, 2600); }, 2900); } o._ikk = false; o._dorgh = false; o._fim = false; o._lanca = false;
       if (o.lista[0] === 'simon') {
         // antes dele, o som: a mão na roda
         if (ctxA) A.sfx('rangido-roda', .75, () => A.tone(90, 1.2, 'sawtooth', .05, 0, 1.5));
@@ -418,6 +421,12 @@ window.BATALHA10 = function (root, c) {
         const parado = !e.vaiBater && e.est !== 'ataca';
         if (pesado && parado && (K.soltaSil || e.est === 'aberto')) return quebra(e, dir);
         if (pesado) { faisca(e.x - dir * 40, yImp); faisca(e.x - dir * 40, yImp - 24); SOM.bronze(); juice(true, true); empurra(e, dir * 70); if (SPR.tacet.real && !e.joelho && parado) { SOM.faiscaV(); e.est = 'apanha'; poe(e, 'apanha'); } if (!ensinouFaisca) { ensinouFaisca = true; legenda(cfg.legendas.faisca, 2400); } return; }
+        if (e.joelho && e.est !== 'ataca') {   // ajoelhado, o golpe leve não quebra: empurra. Se tiver bronze atrás, um cai em cima do outro e os dois abrem
+          faisca(e.x - dir * 40, yImp); SOM.bronze(); juice(true, true); empurra(e, dir * 170); e.est = 'apanha'; poe(e, 'apanha'); e.vaiBater = false; e.olho = false; e.descanso = 1;
+          const tras = inimigos.filter((o) => o !== e && !o.morto && o.tipo === 'tacet' && Math.sign(o.x - e.x) === dir && Math.abs(o.x - e.x) < 330).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x))[0];
+          if (tras) { [tras, e].forEach((o) => { o.vaiBater = false; o.olho = false; o.est = 'aberto'; o.xf = null; poe(o, 'aberto'); o.timer = 1.9; o.descanso = 1; faisca(o.x, CHAO - HOMEM_H * .5); }); empurra(tras, dir * 90); SOM.quatro(); if (!tras.joelho) { tras.joelho = true; joelhos++; SOM.joelho(); } empurroes++; if (!ensinouEmp) { ensinouEmp = true; legenda(cfg.legendas.empurrou || '', 2600); } }
+          return;
+        }
         e.leves = (tempo - (e.levT || -9) < 2.5 ? (e.leves || 0) : 0) + (e.est === 'aberto' ? 2 : 1); e.levT = tempo;
         faisca(e.x - dir * 40, yImp); SOM.bronze(); juice(false, true); empurra(e, dir * 30); furia = clamp(furia + 3, 0, 100);
         if (e.leves >= 3) { e.leves = 0; return quebra(e, dir); }
@@ -547,7 +556,7 @@ window.BATALHA10 = function (root, c) {
       const livreEsq = livre || (K.est === 'golpe' && K.f >= (anim(K).impacto || 99) + 1);
       if (livreEsq && inp.esquiva && K.esqCd <= 0) {
         inp.esquiva = false; inp.esqT0 = null; K.cadeia = 0;
-        K.esqCd = .45; K.est = 'esquiva'; poe(K, 'esquiva'); K.soltaSil = false; K.inv = .48; K.esqT = tempo; K.vx = -K.dir * 430; SOM.esquiva(); return;
+        K.esqCd = mancando ? .8 : .45; K.est = 'esquiva'; poe(K, 'esquiva'); K.soltaSil = false; K.inv = .48; K.esqT = tempo; K.vx = -K.dir * (mancando ? 330 : 430); SOM.esquiva(); return;
       }
       if (livre && inp.atk === 'golpe') { inp.atk = null; if (gasta('golpe')) { K.est = 'golpe'; poe(K, 'golpe'); K.bateu = false; K.carga = inp.atkDown; SOM.golpe(); return; } }
       if (livre && inp.atkDown && inp.atkT >= .18 && K.est !== 'pesado') {
@@ -616,14 +625,14 @@ window.BATALHA10 = function (root, c) {
       vidas--;
       if (vidas <= 0) {
         // três vezes no chão: as Goelas desde o começo
-        vidas = 3; tela = 0; ondaI = 0; mortos = 0; furia = furia0; K.hp = hpMax; K.fol = 100; K.est = 'guarda'; poe(K, 'guarda'); K.inv = 1.2; K.x = 260;
+        vidas = 3; tela = 0; ondaI = 0; mortos = 0; furia = furia0; K.hp = hpMax; K.fol = 100; K.est = 'guarda'; poe(K, 'guarda'); K.inv = 1.2; K.x = X0;
         inimigos = []; flechas = []; pocas = []; fase = 'chegou'; chegou = tempo; seta = false;
         TELAS.forEach((t) => t.forEach((o) => { o._ikk = o._dorgh = o._lanca = o._fim = false; }));
         legenda(cfg.legendas.recomeca || 'Três vez no chão. Começar de novo.', 3000);
         return;
       }
       const k = chave(); quedasOnda[k] = (quedasOnda[k] || 0) + 1; if (quedasOnda[k] >= 2) { facil = .8; SIL = .65; }
-      K.hp = hpMax; furia = furia0; K.fol = 100; K.est = 'guarda'; poe(K, 'guarda'); K.inv = 1.2; K.x = 260;
+      K.hp = hpMax; furia = furia0; K.fol = 100; K.est = 'guarda'; poe(K, 'guarda'); K.inv = 1.2; K.x = X0;
       inimigos = inimigos.filter((e) => e.morto && e.some > 0); flechas = [];
       comecaOnda();
     }
@@ -807,7 +816,8 @@ window.BATALHA10 = function (root, c) {
       cx.fillStyle = 'rgba(20,12,8,.25)'; cx.fillRect(ox, CHAO + 10, W, H - CHAO);
     }
     function quadro() {
-      cx.save();
+      if (VW < W) { const alvo = clamp(K.x + K.dir * 90 - VW / 2, 0, W - VW); camX += (alvo - camX) * .09; } else camX = 0;
+      cx.save(); cx.translate(-camX, 0);
       if (shake > 0) cx.translate((Math.random() - .5) * shakeM, (Math.random() - .5) * shakeM);
       if (fase === 'desliza') { fundoTela(tela, -slide * W); fundoTela(tela + 1, W - slide * W); }
       else fundoTela(tela, 0);
@@ -881,27 +891,28 @@ window.BATALHA10 = function (root, c) {
       if (fase === 'saida') { const a = .5 + .5 * Math.sin(tempo * 6); cx.fillStyle = `rgba(255,226,173,${a})`; cx.font = 'bold 96px serif'; cx.textAlign = 'left'; cx.fillText('←', 40, H * .42); }
       // o compasso: três pontos e um vazio, nas duas primeiras levas
       if (fase === 'luta' && ondaI < 2 && inimigos.some((e) => e.tipo === 'tacet' && !e.morto)) {
-        const pa = passoAtual(), x0 = W / 2 - 90;
+        const pa = passoAtual(), x0 = VW / 2 - 90;
         for (let i = 0; i < 4; i++) { const on = i === pa; cx.beginPath(); cx.arc(x0 + i * 60, 70, i === 3 ? 16 : 11, 0, 6.3); if (i === 3) { cx.strokeStyle = on ? 'rgba(255,226,150,.95)' : 'rgba(255,226,150,.3)'; cx.lineWidth = on ? 5 : 3; cx.stroke(); } else { cx.fillStyle = on ? 'rgba(230,200,150,.95)' : 'rgba(230,200,150,.25)'; cx.fill(); } }
       }
       // o olho que acende: o aviso do Tacet
-      inimigos.forEach((e) => { if (e.tipo !== 'tacet' || e.morto || !e.olho) return; const hh = SPR.tacet.h * (e.joelho ? .87 : 1), x = e.x + e.dir * 18, y = CHAO - hh * .9, r = 22 + Math.sin(tempo * 30) * 4; const g = cx.createRadialGradient(x, y, 0, x, y, r * 2.2); g.addColorStop(0, 'rgba(255,190,80,.95)'); g.addColorStop(1, 'rgba(255,140,40,0)'); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 2.2, 0, 6.3); cx.fill(); cx.restore(); });
-      if (seta) { const a = .5 + .5 * Math.sin(tempo * 6); cx.fillStyle = `rgba(255,226,173,${a})`; cx.font = 'bold 96px serif'; cx.textAlign = 'right'; cx.fillText('→', W - 40, H * .42); cx.textAlign = 'left'; }
+      inimigos.forEach((e) => { if (e.tipo !== 'tacet' || e.morto || !e.olho) return; const hh = SPR.tacet.h * (e.joelho ? .87 : 1), x = e.x - camX + e.dir * 18, y = CHAO - hh * .9, r = 22 + Math.sin(tempo * 30) * 4; const g = cx.createRadialGradient(x, y, 0, x, y, r * 2.2); g.addColorStop(0, 'rgba(255,190,80,.95)'); g.addColorStop(1, 'rgba(255,140,40,0)'); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 2.2, 0, 6.3); cx.fill(); cx.restore(); });
+      if (VW < W) inimigos.forEach((e) => { if (e.morto || !(e.est === 'ataca' || e.olho)) return; const x = e.x - camX; if (x > 0 && x < VW) return; const d = x < 0 ? 1 : -1, bx = x < 0 ? 26 : VW - 26; cx.fillStyle = `rgba(255,190,80,${.6 + .4 * Math.sin(tempo * 20)})`; cx.beginPath(); cx.moveTo(bx - d * 18, H * .52); cx.lineTo(bx + d * 14, H * .52 - 26); cx.lineTo(bx + d * 14, H * .52 + 26); cx.fill(); });
+      if (seta) { const a = .5 + .5 * Math.sin(tempo * 6); cx.fillStyle = `rgba(255,226,173,${a})`; cx.font = 'bold 96px serif'; cx.textAlign = 'right'; cx.fillText('→', VW - 40, H * .42); cx.textAlign = 'left'; }
       // a vida: a borda escurece e avermelha
       const vida = clamp(K.hp / hpMax, 0, 1);
-      if (vida < 1) { const g = cx.createRadialGradient(W / 2, H / 2, H * (.35 + vida * .4), W / 2, H / 2, W * .65); g.addColorStop(0, 'rgba(60,0,0,0)'); g.addColorStop(1, `rgba(70,0,0,${(1 - vida) * .85})`); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+      if (vida < 1) { const g = cx.createRadialGradient(VW / 2, H / 2, H * (.35 + vida * .4), VW / 2, H / 2, VW * .65); g.addColorStop(0, 'rgba(60,0,0,0)'); g.addColorStop(1, `rgba(70,0,0,${(1 - vida) * .85})`); cx.fillStyle = g; cx.fillRect(0, 0, VW, H); }
       // a fúria: esquenta; no alto, a visão fecha em túnel
-      if (furia >= 50) { cx.fillStyle = `rgba(150,40,10,${(furia - 50) / 50 * .16})`; cx.fillRect(0, 0, W, H); }
-      if (furia >= 80) { const g = cx.createRadialGradient(W / 2, H * .55, H * .32, W / 2, H * .55, W * .55); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
-      if (lento > 0) { cx.fillStyle = `rgba(20,30,40,${lento * .35})`; cx.fillRect(0, 0, W, H); }
-      if (dorTela > 0) { const g = cx.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, W * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, `rgba(170,0,0,${dorTela * .6})`); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
-      if (flashB > 0) { cx.fillStyle = `rgba(255,245,230,${flashB * .7})`; cx.fillRect(0, 0, W, H); }
-      if (fase === 'fim') { cx.fillStyle = `rgba(0,0,0,${clamp(fimT / 2.2, 0, 1)})`; cx.fillRect(0, 0, W, H); }
+      if (furia >= 50) { cx.fillStyle = `rgba(150,40,10,${(furia - 50) / 50 * .16})`; cx.fillRect(0, 0, VW, H); }
+      if (furia >= 80) { const g = cx.createRadialGradient(VW / 2, H * .55, H * .32, VW / 2, H * .55, VW * .55); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)'); cx.fillStyle = g; cx.fillRect(0, 0, VW, H); }
+      if (lento > 0) { cx.fillStyle = `rgba(20,30,40,${lento * .35})`; cx.fillRect(0, 0, VW, H); }
+      if (dorTela > 0) { const g = cx.createRadialGradient(VW / 2, H / 2, H * .25, VW / 2, H / 2, VW * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, `rgba(170,0,0,${dorTela * .6})`); cx.fillStyle = g; cx.fillRect(0, 0, VW, H); }
+      if (flashB > 0) { cx.fillStyle = `rgba(255,245,230,${flashB * .7})`; cx.fillRect(0, 0, VW, H); }
+      if (fase === 'fim') { cx.fillStyle = `rgba(0,0,0,${clamp(fimT / 2.2, 0, 1)})`; cx.fillRect(0, 0, VW, H); }
     }
 
     // ---------- o laço
     let last = performance.now(), fimT = 0;
-    const tam = () => { const r = root.getBoundingClientRect(); const s = Math.min(r.width / W, r.height / H); cv.style.width = (W * s) + 'px'; cv.style.height = (H * s) + 'px'; root.classList.toggle('retrato', r.height > r.width); };
+    const tam = () => { const r = root.getBoundingClientRect(); const s = Math.min(r.width / W, r.height / H); cv.style.width = (W * s) + 'px'; cv.style.height = (H * s) + 'px'; const re = r.height > r.width; root.classList.toggle('retrato', re); VW = re ? 860 : W; if (cv.width !== VW) cv.width = VW; const s2 = Math.min(r.width / VW, r.height / H); cv.style.width = (VW * s2) + 'px'; cv.style.height = (H * s2) + 'px'; };
     tam(); addEventListener('resize', tam);
     const encerra = () => {
       if (fim) return; fim = true;
@@ -909,7 +920,7 @@ window.BATALHA10 = function (root, c) {
       [mus, fundoB, tamb].forEach((h) => h && A.stop(h, 1.2));
       const pontos = Math.max(1000, tacets * 400 + joelhos * 150 + Math.round(furiaMax) * 10 - golpes * 150 + duplos * 600);
       c.registrar('escada_quedas', String(Math.min(9, quedas)));
-      resolve({ quedas, tacets, joelhos, duplos, furiaMax: Math.round(furiaMax), golpesRecebidos: golpes, tempo: Math.round(tempo), pontos });
+      resolve({ empurroes, quedas, tacets, joelhos, duplos, furiaMax: Math.round(furiaMax), golpesRecebidos: golpes, tempo: Math.round(tempo), pontos });
     };
     function loop(now) {
       if (fim || !root.isConnected) return;
@@ -924,7 +935,7 @@ window.BATALHA10 = function (root, c) {
       tempo += dt; shake = Math.max(0, shake - dt);
       kronk(dt); desliza(K, dt, 60, W - 60);
       filas();
-      inimigos.forEach((e) => { inimigo(e, dt); desliza(e, dt, -200, W + 200); });
+      inimigos.forEach((e) => { inimigo(e, dt); desliza(e, dt, -200, W + 200); if (e.joelho && !e.morto) e.x = clamp(e.x, 120, W - 120); });   // ajoelhado não anda: nunca pode ficar fora da tela
       rastroArma(K, dt); inimigos.forEach((e) => { rastroArma(e, dt); e.mostraHp = Math.max(0, (e.mostraHp || 0) - dt); });
       dorTela = Math.max(0, dorTela - dt * 2.2);
       // dois inimigos nunca ocupam o mesmo lugar: o de trás recua um pouco
