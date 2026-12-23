@@ -138,11 +138,6 @@ window.BATALHA10 = function (root, c) {
     // ---------- o que o capítulo trouxe
     const fome0 = st.fome || 0, faminto = fome0 >= 60, ressaca = (st.f.bebeu || 0) >= 2;
     const hpMax = (faminto ? 9 : fome0 >= 35 ? 10 : 12) - (ressaca ? 1 : 0), furia0 = 15 + (st.f.lider === 'kronk' ? 10 : 0) + (ressaca ? 10 : 0) + (st.escolhas.ordem === 'lutar' ? 20 : 0);   // quem viu os velhos caírem na praça chega com raiva
-    const caminho = !!st.f.caminho, ikk = (st.af.ikk || 0) >= 2, dorgh = (st.af.dorgh || 0) >= 2;
-    const extras = [];
-    if (st.f.agua === 'patrulha') extras.push('arqueiro');
-    if ((st.f.visto || 0) >= 2) extras.push('soldado');
-    if (['roubar', 'comer'].includes(st.escolhas.posto)) extras.push('soldado');
 
     // ---------- som: música e batalha de fundo passam por um filtro (a vida baixa abafa o mundo)
     const ctxA = A.ctx; let lp = null, mus = null, fundoB = null, tamb = null, tambG = null;
@@ -197,7 +192,6 @@ window.BATALHA10 = function (root, c) {
     // as ondas de cada tela (§9.4 do roteiro)
     // os velhos que lutaram na praça seguraram um bronze: a segunda leva vem com um só
     const TELAS = [[{ lista: ['tacet'] }, st.escolhas.ordem === 'lutar' ? { lista: ['tacet'], max: 1 } : { lista: ['tacet', 'tacet'], max: 2 }, { lista: ['tacet', 'tacet', 'tacet'], max: 3 }]];
-    void caminho; void ikk; void dorgh; void extras;
     // ---------- o compasso: três passos e um silêncio, o mesmo para todos
     let PASSO = .45, SIL = .55, c0 = 0, ultPasso = -1, tacets = 0, joelhos = 0, duplos = 0, ensinouSil = false, ensinouFaisca = false, ensinouJoelho = false, ensinouCai = false, jaPesou = false, ensinouOlho = false;
     const ciclo = () => 3 * PASSO + SIL;
@@ -218,7 +212,7 @@ window.BATALHA10 = function (root, c) {
     function comecaOnda() {
       { PASSO = [.5, .45, .39][ondaI] || .45; SIL = [.62, .55, .5][ondaI] || .55; if (quedasOnda[chave()] >= 2) SIL += .1; }   // cada leva marcha mais depressa: o ouvido acompanha
       const o = TELAS[tela][ondaI]; fila = o.lista.map((t, i) => ({ t, i })); o._spawn = tempo; c0 = tempo;
-      if (ondaI === 0 && !o._ensinou) { o._ensinou = true; legenda(mancando && cfg.legendas.manca ? cfg.legendas.manca : cfg.legendas.nariz, 2600); setTimeout(() => { if (!fim) legenda(cfg.legendas.compasso, 2600); }, 2900); } o._ikk = false; o._dorgh = false; o._fim = false; o._lanca = false;
+      if (ondaI === 0 && !o._ensinou) { o._ensinou = true; legenda(mancando && cfg.legendas.manca ? cfg.legendas.manca : cfg.legendas.nariz, 2600); setTimeout(() => { if (!fim) legenda(cfg.legendas.compasso, 2600); }, 2900); } o._fim = false;
       if (o.lista[0] === 'simon') {
         // antes dele, o som: a mão na roda
         if (ctxA) A.sfx('rangido-roda', .75, () => A.tone(90, 1.2, 'sawtooth', .05, 0, 1.5));
@@ -627,7 +621,7 @@ window.BATALHA10 = function (root, c) {
         // três vezes no chão: as Goelas desde o começo
         vidas = 3; tela = 0; ondaI = 0; mortos = 0; furia = furia0; K.hp = hpMax; K.fol = 100; K.est = 'guarda'; poe(K, 'guarda'); K.inv = 1.2; K.x = X0;
         inimigos = []; flechas = []; pocas = []; fase = 'chegou'; chegou = tempo; seta = false;
-        TELAS.forEach((t) => t.forEach((o) => { o._ikk = o._dorgh = o._lanca = o._fim = false; }));
+        TELAS.forEach((t) => t.forEach((o) => { o._fim = false; }));
         legenda(cfg.legendas.recomeca || 'Três vez no chão. Começar de novo.', 3000);
         return;
       }
@@ -774,10 +768,6 @@ window.BATALHA10 = function (root, c) {
     function atualizaOnda() {
       if (fase !== 'luta') return;
       const o = TELAS[tela][ondaI];
-      // os aliados, fora da tela
-      if (o.ikk && !o._ikk && tempo - o._spawn > 3) { const arq = inimigos.find((e) => e.tipo === 'arqueiro' && !e.morto); if (arq) { o._ikk = true; SOM.flechaFora(); arq.hp = 0; morre(arq, 1); mortos--; legenda(cfg.legendas.ikk, 1800); } }
-      if (o.lanca && !o._lanca && tempo - o._spawn > 5) { const sol = inimigos.find((e) => e.tipo === 'soldado' && !e.morto && e.est !== 'dorme' && e.x > K.x); if (sol) { o._lanca = true; SOM.flechaFora(); sol.hp = 0; morre(sol, 1); mortos--; legenda(cfg.legendas.lanca, 2200); } }
-      if (o.dorgh && !o._dorgh && tempo - o._spawn > 4) { const esc = inimigos.find((e) => e.tipo === 'escudeiro' && !e.morto && e.est !== 'quebra'); if (esc) { o._dorgh = true; esc.est = 'quebra'; poe(esc, 'quebra'); SOM.acertaForte(); faisca(esc.x, CHAO - 150); legenda(cfg.legendas.dorgh, 1800); } }
       if (fila.length) soltaFila(o, false);
       const vivos = inimigos.filter((e) => !e.morto).length;
       if (!vivos && !fila.length && !o._fim) {

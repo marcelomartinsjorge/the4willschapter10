@@ -43,7 +43,7 @@ function modeloRonco(o) {
       M.falhas++; return 'lento';
     }
     // andar: de perto ele ouve o pé; de longe, passeia
-    M.T = null; if (dist(M.B, M.K) <= 2) { if (dist(M.B, M.K) > 1) passo(M.K); if (dist(M.B, M.K) === 1 && !M.ehRaso(M.K)) { M.F = M.K.slice(); return 'afunda'; } } else passo();
+    M.T = null; M.ouviu = dist(M.B, M.K) <= 2; if (M.ouviu) { if (dist(M.B, M.K) > 1) passo(M.K); if (dist(M.B, M.K) === 1 && !M.ehRaso(M.K)) { M.F = M.K.slice(); return 'afunda'; } } else passo();
     return ev;
   };
   M.solta = () => { M.raso = M.raso.filter((r) => !ig(r, M.B)); M.preso = false; M.volta = 2; M.vento = -1; M.pedras = Math.max(M.pedras, 1); M.B = sorte(longeDe(2)); M.T = null; M.F = null; };
@@ -66,6 +66,10 @@ function ronco(root, c) { return new Promise((resolve) => {
   }
   function cartao(linhas, bt, fn) { veu = true; const v = document.createElement('div'); v.className = 'jx-veu'; v.innerHTML = linhas.map((x) => `<p>${c.esc(x)}</p>`).join('') + `<button class="jx-b">${c.esc(bt)}</button>`; root.firstChild.appendChild(v); v.querySelector('button').onclick = () => { v.remove(); veu = false; fn && fn(); }; if (BOT()) setTimeout(() => v.querySelector('button').click(), 20); }
   function novo() { M = modeloRonco({ pedras: (emb ? 1 : 2) + Math.min(2, quedas) }); modo = null; desenha(); diz(tut ? t('t1') : t('regra3')); }
+  // a regra se mostra na primeira vez que ela acontece: o bicho ouviu o pé, o chão aqui é firme
+  let ouviuJa = !tut, firmeJa = !tut;
+  const ouviu1 = () => { if (ouviuJa) return ''; ouviuJa = true; poe(M.K, 'r10-som'); return t('ouviu') + ' '; };
+  const firme1 = () => { if (firmeJa) return ''; firmeJa = true; som('casca-quebra', .25); return t('firme') + ' '; };
   function faz(a, x) {
     if (fim || veu || M.preso) return; modo = null; cels.forEach((d) => d.querySelectorAll('.r10-fio,.r10-som').forEach((e) => e.remove()));
     const ev = M.age(a, x);
@@ -73,13 +77,13 @@ function ronco(root, c) { return new Promise((resolve) => {
     if (ev === 'cheiro') { poe(M.fio, 'r10-fio'); diz(t('cheiro')); if (tut === 2) { tut = 3; diz(t('t3')); } }
     else if (ev === 'some') { diz(t('some')); if (tut === 2) tut = 3; }
     else if (ev === 'vem') { diz(t('vem') + ' ' + t('sair')); som('funil', .8, () => A.hiss(1.2, 300, .6, .12)); tut = 0; }
-    else if (ev === 'afunda') { diz(t('sair')); som('funil', .7, () => A.hiss(1.2, 300, .6, .1)); }
+    else if (ev === 'afunda') { diz((a === 'andar' ? ouviu1() : '') + t('sair')); som('funil', .7, () => A.hiss(1.2, 300, .6, .1)); }
     else if (ev === 'lento') diz(M.falhas >= 2 ? t('lentoIkk') : t('lento'));
     else if (ev === 'fundo') { diz(t('fundo')); som('ronco-afunda', .7); }
     else if (ev === 'pedraOuviu') { diz(t('pedraOuviu')); if (!M.pedras) setTimeout(() => diz(t('semPedra')), 1500); } else if (ev === 'pedraNada') diz(t('pedraNada'));
     else if (ev === 'morde' || ev === 'colado') { diz(t(ev === 'morde' ? 'morde' : 'colado')); dentesT++; som('mordida', .8, () => A.tone(90, .3, 'sawtooth', .1)); if (navigator.vibrate) navigator.vibrate(90); if (M.dentes >= 3) { quedas++; turnosT += M.turnos; c.registrar('chiado_queda', String(quedas)); desenha(); return cartao([t('cai'), t('lev')], t('levB'), novo); } }
     else if (ev === 'preso') { som('ronco-sobe', .9); desenha(); som('flecha-couro', .7); return setTimeout(() => (M.volta === 1 ? cartao([t('preso1'), t('volta'), t('vento2')], t('seguir'), () => { M.solta(); som('ronco-afunda', .8); desenha(); diz(t('regra3')); }) : cartao([t('preso2')], t('pegar'), termina)), BOT() ? 10 : 1500); }
-    else if (a === 'andar') { if (tut === 1 && M.ehRaso(M.K)) { tut = 2; diz(t('t2')); } else diz(tut === 1 ? t('t1') : ''); }
+    else if (a === 'andar') { const p = M.ehRaso(M.K) ? firme1() : M.ouviu ? ouviu1() : ''; if (tut === 1 && M.ehRaso(M.K)) { tut = 2; diz(p + t('t2')); } else diz(p + (tut === 1 ? t('t1') : '')); }
     if (tut === 1 && M.ehRaso(M.K)) tut = 2;
     desenha();
   }
@@ -112,7 +116,7 @@ function medo(root, c) { return new Promise((resolve) => {
   root.innerHTML = `<div class="n10"><div class="n10-leg" aria-live="polite"></div><div class="m10" style="background-image:url('${(window.AQV_LEVE || ((x) => x))(L.medo.img)}')"><div class="m10-c"><i style="background-image:url('assets/images/rostos/kronk-jogo.jpg')"></i></div></div><div class="n10-st"></div><div class="m10-med"><b></b></div><div class="n10-bar"></div></div>`;
   const $ = (s) => root.querySelector(s), leg = $('.n10-leg'), pal = $('.m10'), bar = $('.n10-bar'), diz = (x) => { leg.textContent = x; }, pos = (s, r) => [50 + Math.sin(s * Math.PI / 4) * r, 50 - Math.cos(s * Math.PI / 4) * r];
   const lados = [...Array(8)].map((_, s) => { const b = document.createElement('button'), [x, y] = pos(s, 37); b.className = 'm10-l'; b.dataset.s = s; b.style.left = x + '%'; b.style.top = y + '%'; b.onclick = () => { if (veu || segura || fim) return; sel = s; desenha(); }; pal.appendChild(b); return b; });
-  function botoes() { bar.innerHTML = ['cheirar', 'agarrar', 'juntar'].map((a) => `<button class="n10-b" data-a="${a}" ${a !== 'juntar' && sel == null ? 'disabled' : ''}>${c.esc(t(a))}</button>`).join(''); bar.querySelectorAll('button').forEach((b) => { b.onclick = () => acao(b.dataset.a); }); if (M.velho) bar.querySelector('[data-a=juntar]').classList.add('pede'); }
+  function botoes() { bar.innerHTML = ['cheirar', 'agarrar', 'juntar'].map((a) => `<button class="n10-b" data-a="${a}" ${a !== 'juntar' && sel == null ? 'disabled' : ''}>${c.esc(t(a))}</button>`).join(''); bar.querySelectorAll('button').forEach((b) => { b.onclick = () => acao(b.dataset.a); }); if (M.velho || (M.medo > 50 && (M.j || 0) < 3)) bar.querySelector('[data-a=juntar]').classList.add('pede'); }
   function desenha() {
     medoMax = Math.max(medoMax, M.medo);
     lados.forEach((b, s) => { const k = M.marca[s]; b.className = 'm10-l' + (sel === s ? ' sel' : '') + (M.sons.includes(s) ? ' som' : '') + (k ? ' ' + (k.r === 'gup' ? 'perto' : k.r) : ''); b.textContent = k ? (k.r === 'pedra' ? t('pedra') + (k.d ? (k.d > 0 ? ' ↻' : ' ↺') : '') : k.r === 'gup' ? t('gupC') : t(k.r)) : M.sons.includes(s) ? nomeSom(M.lv.som) : ''; });
@@ -135,10 +139,10 @@ function medo(root, c) { return new Promise((resolve) => {
     if (veu || segura || fim) return;
     if (a === 'juntar') { M.fora = []; M.medo = clamp(M.medo - [28, 18, 8][Math.min(2, M.j || 0)], 0, 100); M.j = (M.j || 0) + 1; if (M.velho) { M.velho = false; diz(c.sub(c.tr(L.medo.t.bronze))); c.narrate && c.narrate('C-bronze'); } else diz(t('junta')); return passa(0, !M.lv.anda); }
     if (sel == null) return; const s = sel;
-    if (a === 'cheirar') { if (A.ctx && A.on) A.fareja(); const x = M.cheira(s); diz(t(x.r === 'pedra' ? (x.d ? 'achouAnda' : 'achou') : x.r === 'gup' ? 'gupL' : x.r === 'perto' ? 'pertoL' : 'nadaL')); if (M.lv.anda) M.marca = {}; M.marca[s] = x; return passa(0, true); }
+    if (a === 'cheirar') { if (A.ctx && A.on) A.fareja(); const x = M.cheira(s); diz(t(x.r === 'pedra' ? (x.d ? 'achouAnda' : 'achou') : x.r === 'gup' ? 'gupL' : x.r === 'perto' ? 'pertoL' : M.sons.includes(s) ? 'somMente' : 'nadaL')); if (M.lv.anda) M.marca = {}; M.marca[s] = x; return passa(0, true); }
     M.fora = M.fora.filter((x) => x !== s);
     if (s === M.gup) { M.gup = null; M.medo = clamp(M.medo - 15, 0, 100); diz(c.sub(c.tr(L.medo.t.aqui))); c.narrate && c.narrate('C-aqui'); if (A.ctx && A.on) A.sfx('crianca-som', .6); return M.vivos().length ? passa(0) : proxima(); }
-    const p = M.vivos().find((q) => q.s === s); if (!p) { errou++; diz(t('vazio')); return passa(14, !M.lv.anda); }
+    const p = M.vivos().find((q) => q.s === s); if (!p) { errou++; diz(t(M.sons.includes(s) ? 'somMente' : 'vazio')); return passa(14, !M.lv.anda); }
     if (M.velho) { diz(t('velho')); return passa(6, true); }
     seguraP(p);
   }

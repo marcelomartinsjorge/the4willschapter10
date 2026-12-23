@@ -618,3 +618,5 @@ body.clarao::after { content: ''; position: fixed; inset: 0; z-index: 40; pointe
   .n10 .r10, .n10 .m10 { grid-column: 1; grid-row: 1 / span 5; width: auto; height: calc(100vh - 20px); height: calc(100dvh - 20px); max-width: none; } .n10 .r10 { width: calc((100dvh - 20px) * 1.25); } .n10 .m10 { width: calc(100dvh - 20px); }
   .n10-leg, .n10-bar, .n10-st, .m10-med { grid-column: 2; width: 100%; box-sizing: border-box; } .n10-leg { min-height: 5.4em; margin-top: 40px; } .n10-bar { flex-wrap: wrap; } .n10-b { min-width: 90px; min-height: 50px; } .n10 .jx-veu { gap: 6px; } .n10 .jx-veu p { margin: 4px 0; }
 }
+/* imagem com o assunto no chão (chao: true): em pé, ela cabe inteira acima do painel */
+@media (max-width: 820px) and (orientation: portrait) { .bgl.chao .img, .bgl.chao video { height: 46vh; } }
