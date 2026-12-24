@@ -106,7 +106,7 @@ function carrega(a) {
   im.onload = () => { o.ok = true; a.fw = im.naturalWidth / a.cols; a.fh = im.naturalHeight / a.rows; };
   im.src = a.src; imgs[a.src] = o; return o;
 }
-Object.values(SPR).forEach((k) => Object.values(k.a).forEach((a) => { carrega(a); a.cols = Math.ceil(Math.sqrt(a.frames)); a.rows = Math.ceil(a.frames / a.cols); }));
+Object.entries(SPR).filter(([n]) => !['arqueiro', 'escudeiro', 'simon'].includes(n)).map((e) => e[1]).forEach((k) => Object.values(k.a).forEach((a) => { carrega(a); a.cols = Math.ceil(Math.sqrt(a.frames)); a.rows = Math.ceil(a.frames / a.cols); }));
 
 // ------------------------------------------------------------------ o jogo
 window.BATALHA10 = function (root, c) {
@@ -128,12 +128,36 @@ window.BATALHA10 = function (root, c) {
       const k = cfg.controles, d = document.createElement('div'); d.className = 'bt-ctl';
       d.innerHTML = `<div class="bt-ctl-c"><h3>${c.esc(tr(k.titulo))}</h3><dl>${k.linhas.map(([a, b]) => `<dt>${c.esc(tr(a))}</dt><dd>${c.esc(matchMedia('(pointer: coarse)').matches ? tr(b).split(' · ')[0] : tr(b))}</dd>`).join('')}</dl><p>${c.esc(tr(k.dica))}</p><button class="bt-ctl-b">${c.esc(tr(k.lutar))}</button></div>`;
       root.appendChild(d);
-      const vai = () => { if (!pausaCtl) return; pausaCtl = false; d.remove(); removeEventListener('keydown', vaiK); };
+      const vai = () => { if (!pausaCtl) return; pausaCtl = false; d.remove(); removeEventListener('keydown', vaiK); setTimeout(() => fala('comeco', 0), 600); };
       const vaiK = (e) => { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); vai(); } };
       d.querySelector('.bt-ctl-b').addEventListener('click', vai); addEventListener('keydown', vaiK);
       if (!document.getElementById('bt-ctl-css')) { const st2 = document.createElement('style'); st2.id = 'bt-ctl-css'; st2.textContent = `.bt-ctl{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,6,4,.78)}.bt-ctl-c{max-width:560px;width:92%;padding:22px 26px;background:rgba(24,18,12,.95);border:1px solid rgba(232,200,116,.5);border-radius:10px;color:#efe6d6;font:15px/1.45 Jost,sans-serif;text-align:center}.bt-ctl-c h3{margin:0 0 12px;font:600 20px Cinzel,serif;color:#e8c874}.bt-ctl-c dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;margin:0 0 14px}.bt-ctl-c dt{font-weight:600;color:#e8c874}.bt-ctl-c dd{margin:0}.bt-ctl-c p{margin:0 0 16px;opacity:.85}.bt-ctl-b{padding:10px 34px;border-radius:999px;border:1px solid #e8c874;background:#3a2b18;color:#f4e9d4;font:600 16px Jost,sans-serif;cursor:pointer}`; document.head.appendChild(st2); }
     }
     const legenda = (t, ms = 2600) => { if (!t) return; leg.textContent = c.sub(tr(t)); leg.classList.remove('on'); void leg.offsetWidth; leg.classList.add('on'); clearTimeout(legenda.t); legenda.t = setTimeout(() => leg.classList.remove('on'), ms); };
+
+    // ---------- a voz do Kronk na luta (trazida do Cap. VI v6.14). Os arquivos ficam em assets/audio/batalha/voz-<id>.mp3.
+    // Fala sem arquivo não toca nem aparece; enquanto não houver nenhuma, valem os sons de antes (SOM.mata).
+    const VOZES = cfg.vozes || []; const vozTem = {}; const agora = () => performance.now() / 1000; let vozFim = -9, vozUlt = {}, vozN = 0;
+    if (A.ctx) VOZES.forEach((v) => A.buf('assets/audio/batalha/voz-' + v.id + '.mp3').then((b) => { if (b) vozTem[v.id] = b.duration; }).catch(() => {}));
+    const temVoz = (quando) => VOZES.some((v) => v.quando === quando && vozTem[v.id]);
+    // folga: segundos de silêncio pedidos desde a última fala; ela nunca corta outra, e a mesma só volta depois de todas
+    function fala(quando, folga, x) {
+      if (fim || agora() < vozFim + folga) return false;
+      const l = VOZES.filter((v) => v.quando === quando && vozTem[v.id] && (!v.se || v.se(st, x || {})));
+      if (!l.length) return false;
+      const min = Math.min(...l.map((v) => vozUlt[v.id] || 0)), v = um(l.filter((o) => (vozUlt[o.id] || 0) === min));
+      vozUlt[v.id] = ++vozN; vozFim = agora() + vozTem[v.id];
+      A.once('assets/audio/batalha/voz-' + v.id + '.mp3', v.v || .95);
+      if (!leg.classList.contains('on') || leg.dataset.voz === leg.textContent) { legenda(v.t, Math.max(1600, vozTem[v.id] * 1000 + 500)); leg.dataset.voz = leg.textContent; }
+      return true;
+    }
+    // no fim da onda: espera a fala que estiver tocando, e devolve quanto o jogo deve esperar (ms)
+    function falaFim(quando) {
+      if (!temVoz(quando)) return 0;
+      const ms = Math.max(700, (vozFim - agora()) * 1000 + 250); setTimeout(() => fala(quando, 0), ms);
+      return ms + Math.max(...VOZES.filter((v) => v.quando === quando && vozTem[v.id]).map((v) => vozTem[v.id])) * 1000 + 500;
+    }
+
 
     // ---------- o que o capítulo trouxe
     const fome0 = st.fome || 0, faminto = fome0 >= 60, ressaca = (st.f.bebeu || 0) >= 2;
@@ -209,7 +233,9 @@ window.BATALHA10 = function (root, c) {
       if (tipo === 'simon') { e.timer = 1.6; e.fase = 1; }
       return e;
     }
+    let tresN = 0;
     function comecaOnda() {
+      if (ondaI === 2 || (ondaI === 0 && !pausaCtl)) setTimeout(() => { if (!fim && fase === 'luta') fala('comeco', 0); }, 350);   // a primeira toca quando o cartão de controles sai
       { PASSO = [.5, .45, .39][ondaI] || .45; SIL = [.62, .55, .5][ondaI] || .55; if (quedasOnda[chave()] >= 2) SIL += .1; }   // cada leva marcha mais depressa: o ouvido acompanha
       const o = TELAS[tela][ondaI]; fila = o.lista.map((t, i) => ({ t, i })); o._spawn = tempo; c0 = tempo;
       if (ondaI === 0 && !o._ensinou) { o._ensinou = true; legenda(mancando && cfg.legendas.manca ? cfg.legendas.manca : cfg.legendas.nariz, 2600); setTimeout(() => { if (!fim) legenda(cfg.legendas.compasso, 2600); }, 2900); } o._fim = false;
@@ -398,7 +424,10 @@ window.BATALHA10 = function (root, c) {
         if (!ensinouJoelho) { ensinouJoelho = true; legenda(cfg.legendas.joelho, 2600); }
         return;
       }
-      e.morto = true; e.est = 'morre'; e.xf = null; poe(e, 'morre'); tacets++; mortos++; SOM.desmonta(); SOM.mata(); if (!SPR.tacet.real) e.dir = -dir;
+      e.morto = true; e.est = 'morre'; e.xf = null; poe(e, 'morre'); tacets++; mortos++; SOM.desmonta();
+      // depois do último bronze, silêncio: o passo que vem de longe faz o trabalho
+      if (!temVoz('mata')) SOM.mata(); else if (inimigos.some((o) => !o.morto) || fila.length || ondaI + 1 < TELAS[tela].length) fala('mata', 3.5, { mortos });
+      if (!SPR.tacet.real) e.dir = -dir;
       for (let i = 0; i < 3; i++) faisca(e.x + (Math.random() - .5) * 60, CHAO - Math.random() * HOMEM_H * .7);
       if (!ensinouCai) { ensinouCai = true; legenda(cfg.legendas.cai, 2200); }
     }
@@ -413,7 +442,7 @@ window.BATALHA10 = function (root, c) {
       const yImp = CHAO - HOMEM_H * .6, dir = Math.sign(e.x - K.x) || K.dir;
       if (e.tipo === 'tacet') {
         const parado = !e.vaiBater && e.est !== 'ataca';
-        if (pesado && parado && (K.soltaSil || e.est === 'aberto')) return quebra(e, dir);
+        if (pesado && parado && (K.soltaSil || e.est === 'aberto')) { const j = joelhos, sil = K.soltaSil; quebra(e, dir); if (joelhos > j && sil && ondaI < 2 && tresN < 2 && fala('joelho', 1.5)) tresN++; return; }   // na última leva só o ouvido ajuda: a fala comprida não cobre o passo
         if (pesado) { faisca(e.x - dir * 40, yImp); faisca(e.x - dir * 40, yImp - 24); SOM.bronze(); juice(true, true); empurra(e, dir * 70); if (SPR.tacet.real && !e.joelho && parado) { SOM.faiscaV(); e.est = 'apanha'; poe(e, 'apanha'); } if (!ensinouFaisca) { ensinouFaisca = true; legenda(cfg.legendas.faisca, 2400); } return; }
         if (e.joelho && e.est !== 'ataca') {   // ajoelhado, o golpe leve não quebra: empurra. Se tiver bronze atrás, um cai em cima do outro e os dois abrem
           faisca(e.x - dir * 40, yImp); SOM.bronze(); juice(true, true); empurra(e, dir * 170); e.est = 'apanha'; poe(e, 'apanha'); e.vaiBater = false; e.olho = false; e.descanso = 1;
@@ -593,7 +622,7 @@ window.BATALHA10 = function (root, c) {
       }
       if (K.est === 'apanha') { if (avanca(K, dt)) { K.est = 'guarda'; poe(K, 'guarda'); } return; }
       if (K.est === 'cai') {
-        if (!K.reverso) { if (avanca(K, dt)) { K.cai += dt; if (K.cai > .6 && !K.legLev) { K.legLev = true; legenda(bt.levantar, 2200); } if (K.cai > 1.6) { K.reverso = true; K.est = 'levanta'; } } }
+        if (!K.reverso) { if (avanca(K, dt)) { K.cai += dt; if (K.cai > .6 && !K.legLev) { K.legLev = true; legenda(bt.levantar, 2200); } if (K.cai > 1.6) { K.reverso = true; K.est = 'levanta'; fala('levanta', 0); } } }
         return;
       }
       if (K.est === 'levanta') {
@@ -772,7 +801,7 @@ window.BATALHA10 = function (root, c) {
       const vivos = inimigos.filter((e) => !e.morto).length;
       if (!vivos && !fila.length && !o._fim) {
         o._fim = true;
-        if (ondaI + 1 < TELAS[tela].length) { const t = tela; setTimeout(() => { if (!fim && tela === t && fase === 'luta') { ondaI++; comecaOnda(); } }, 1000); return; }
+        if (ondaI + 1 < TELAS[tela].length) { const t = tela; const pausa = falaFim('leva'); setTimeout(() => { if (!fim && tela === t && fase === 'luta') { ondaI++; comecaOnda(); } }, Math.max(1000, Math.min(3800, pausa))); return; }
         if (tela + 1 < TELAS.length) { fase = 'livre'; seta = true; legenda(tela === 0 ? cfg.legendas.sai1 : cfg.legendas.sai2, 2800); }
         else { fase = 'saida'; legenda(cfg.legendas.longe, 3600); }
       }

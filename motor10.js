@@ -40,7 +40,7 @@
 })();
 // celular: tela estreita ou baixa recebe a versão leve (1280 px, WebP) das imagens grandes
 const TELA_PEQ = matchMedia('(max-width: 900px), (max-height: 500px)').matches;
-const LEVES = new Set(["d05-praca-pau", "a01-acampamento", "a01-gup-dente", "a02-velho-odre", "a05-ikk-rastro", "a06-ikk-pergunta", "b01-carcaca", "b01-fungar", "b03-mata-leao", "b04-arrastar", "b05-gup-canela", "c01-cortar-ronco", "c02a-gole", "c02a-vinho", "c02b-ikk-faca", "c02b-maos", "c02b-pakk", "c03-banquete", "c03-banquete-rruk", "c04-apoio", "c04-lider", "c04-velho-fala", "c05-noite", "c05-testa", "capa", "cartao-1", "cartao-3", "cartao-4", "codex-aug", "codex-cidades-espelho", "codex-glaciar-oco", "codex-manto-branco", "codex-possuidos", "codex-ronco", "codex-tacets", "codex-verthane", "d01-marcha", "d03-floresta-morta", "d04-cidade", "d04-oficina", "d04-olhar", "d05-degrau-vazio", "d05-praca-corrida", "d06-gup-degrau", "e01-alto-da-escada", "e03-porta", "e04-escuro", "escada-plate", "f01-galeria", "f02-gup-casca", "f02-ikk-escuro", "f02-kronk-casca", "f03-velho-encostado", "g01-tunel", "g02-ossos", "g05-ultimo", "g06-depois", "h01-saida", "h02-ikk-neve", "h02-vento", "h03-glaciar", "h04-boca", "ikk-pedra", "medo-tabuleiro", "possuido-1", "possuido-2", "possuido-3", "possuido-4", "ronco-arena"]);
+const LEVES = new Set(["d05-praca-pau", "a01-acampamento", "a01-gup-dente", "a02-velho-odre", "a05-ikk-rastro", "a06-ikk-pergunta", "b01-carcaca", "b01-fungar", "b03-mata-leao", "b03-braco-solta", "b04-arrastar", "b05-gup-canela", "c01-cortar-ronco", "c02a-gole", "c02a-vinho", "c02b-ikk-faca", "c02b-maos", "c02b-pakk", "c03-banquete", "c03-banquete-rruk", "c04-apoio", "c04-lider", "c04-velho-fala", "c05-noite", "c05-testa", "capa", "cartao-1", "cartao-3", "cartao-4", "codex-aug", "codex-cidades-espelho", "codex-glaciar-oco", "codex-manto-branco", "codex-possuidos", "codex-ronco", "codex-tacets", "codex-verthane", "d01-marcha", "d03-floresta-morta", "d04-cidade", "d04-oficina", "d04-olhar", "d05-degrau-vazio", "d05-praca-corrida", "d06-gup-degrau", "e01-alto-da-escada", "e03-porta", "e04-escuro", "escada-plate", "f01-galeria", "f02-gup-casca", "f02-ikk-escuro", "f02-kronk-casca", "f03-velho-encostado", "g01-tunel", "g02-ossos", "g05-ultimo", "g06-depois", "h01-saida", "h02-ikk-neve", "h02-vento", "h03-glaciar", "h04-boca", "ikk-pedra", "medo-tabuleiro", "possuido-1", "possuido-2", "possuido-3", "possuido-4", "ronco-arena"]);
 const leve = (u) => { if (!TELA_PEQ || !u) return u; const m = /^assets\/images\/([^/]+)\.jpg$/.exec(u); return m && LEVES.has(m[1]) ? 'assets/images/m/' + m[1] + '.webp' : u; };
 window.AQV_LEVE = leve;
 const L = window.LIVRO, CFG = window.CHAPTER_CONFIG || {}, CODEX = CFG.codex || {}, ZONES = Object.assign({}, CFG.zones || {}, L.zonas || {});
@@ -544,7 +544,22 @@ function agendaPortoes(itens, els, aoAcabar) {
     const b = document.createElement('button'); b.className = 'cta portao-btn'; b.type = 'button'; b.textContent = U('continuar');
     w.appendChild(b); els[g].before(w);
     b.onclick = () => {
-      if (!w.isConnected) return; w.remove();
+      if (!w.isConnected) return;
+      // cena viva neste ponto da página (uma vez só). Vista até o fim, ela já disse as linhas dela: não repete voz nem som
+      const pag = P[st.i], cp = pag && pag.cenaPortao, cv = window.CENA_VIVA10;
+      if (cp && cv && cp.p === g && els[0] === txt.children[0] && !st.feitos['cv:' + pag.id]) {
+        b.disabled = true; A.stopNarr(); st.feitos['cv:' + pag.id] = 1;
+        cv[cp.cena]({ A, U, voz: vozUrl, linhas: els.slice(g, cp.ate + 1).map((el) => el.textContent) }).then((viu) => {
+          salvar(); if (P[st.i] !== pag || !w.isConnected) return;
+          if (!viu) { b.disabled = false; b.onclick(); return; }
+          w.remove(); const prox = gates.findIndex((x) => x > cp.ate), fim2 = prox < 0 ? n : gates[prox];
+          for (let i = g; i < fim2; i++) { els[i].classList.remove('em-espera'); els[i].classList.add('novo'); els[i].style.animationDelay = '0s'; }
+          meio.concat(...Object.values(presos)).filter((it) => idx(it) >= g && idx(it) < fim2 && (it.fundoT || it.cheiro)).forEach(tocaItem);
+          if (prox >= 0) mostra(prox); else aoAcabar();
+          const nb = $('.portao-btn'); nb ? nb.scrollIntoView({ block: 'nearest' }) : (panel.scrollTop = panel.scrollHeight);
+        }); return;
+      }
+      w.remove();
       for (let i = g; i < ate; i++) { els[i].classList.remove('em-espera'); els[i].classList.add('novo'); els[i].style.animationDelay = ((i - g) * .35) + 's'; }
       meio.filter((it) => idx(it) === g).forEach(tocaItem);
       // o cheiro aparece junto com o parágrafo (mesmo se o leitor virar a página logo)
@@ -602,6 +617,7 @@ function render(dir = 1) {
     const portao = agendaPortoes(sonsPag, [...txt.children], liberaTudo);
     if (portao) { box.style.display = 'none'; setNext(false); }
   }
+  { const cv = window.CENA_VIVA10; if (cv) [p, P[idxVis(st.i, 1)]].forEach((q) => { if (q && q.cenaPortao && !st.feitos['cv:' + q.id]) cv.prepara(q.cenaPortao.cena, A); }); }
   if (p.cheiros && dir >= 0) {
     const els = [...txt.children];
     p.cheiros.forEach((c) => { if (c.se && !c.se(st)) return; if (gestoPag && c.p != null && c.p >= (typeof gestoPag.antes === 'function' ? gestoPag.antes(st) : (gestoPag.antes || 0))) return; later(() => { if (P[st.i] === p) cheiro(typeof c.id === 'function' ? c.id(st) : c.id, c.modo); }, c.ms != null ? c.ms : msAte(els, c.p || 0) + 400); });
@@ -860,16 +876,23 @@ addEventListener('keydown', (e) => {
   if (document.body.classList.contains('mg-on') || !$('#cover').classList.contains('hide')) return;
   if ($('#codex').classList.contains('show') || $('#narizModal').classList.contains('show')) { if (e.key === 'Escape') { $('#codex').classList.remove('show'); $('#narizModal').classList.remove('show'); } return; }
   if (e.code === 'Space' && box.querySelector('.segura-w')) return;   // o espaço segura
+  if (porTab && e.key !== 'ArrowRight' && ['Enter', ' '].includes(e.key) && document.activeElement && document.activeElement.matches('button, a')) return;   // escolhido com Tab: a tecla aciona o botão
   if (['ArrowRight', 'Enter', ' '].includes(e.key)) { e.preventDefault(); const pb = $('.portao-btn'), bb = document.querySelector('.opt-barriga.on:not(.sai)'); if (pb) pb.click(); else if (bb && btnNext.disabled && !e.repeat && e.key !== 'ArrowRight') bb.click(); else if (!btnNext.disabled) irProxima(); }
   else if (e.key === 'ArrowLeft') irAnterior();
   else if (/^[1-5]$/.test(e.key)) { const bs = [...box.querySelectorAll('.opt:not(:disabled)'), ...document.querySelectorAll('.opt-barriga')]; const b = bs[+e.key - 1]; b && b.click(); }
   else if (e.key === 'n' || e.key === 'N') { if (st.nariz.length) abrirNariz(); }
 });
+let porTab = false;
+addEventListener('keydown', (e) => { if (e.key === 'Tab') porTab = true; }, true);
+addEventListener('pointerdown', () => { porTab = false; }, true);
 let sx = null, sy = null;
-panel.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-panel.addEventListener('touchend', (e) => {
+// deslizar vale na tela inteira (a imagem também), menos com jogo, codex ou resumo aberto e onde o dedo segura
+const deslizaAqui = (e) => e.touches.length === 1 && $('#cover').classList.contains('hide') && !document.body.classList.contains('mg-on') && !document.querySelector('#codex.show, #narizModal.show, #resumo.show, #intertitulo.show') && !(e.target.closest && e.target.closest('.segura-w, .opt-barriga'));
+addEventListener('touchstart', (e) => { sx = null; if (!deslizaAqui(e)) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchcancel', () => { sx = null; });
+addEventListener('touchend', (e) => {
   if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0 && !btnNext.disabled) irProxima(); else if (dx > 0) irAnterior(); }
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) { const pb = $('.portao-btn'); if (pb) pb.click(); else if (!btnNext.disabled) irProxima(); } else irAnterior(); }
 });
 
 // ---------------------------------------------------------------- resumo final (estilo Telltale)
@@ -971,7 +994,9 @@ function aplicaIdioma() {
   document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'en';
   document.querySelectorAll('.lang').forEach((b) => { b.textContent = LANG === 'pt' ? 'EN' : 'PT'; b.setAttribute('aria-label', LANG === 'pt' ? 'Read in English' : 'Ler em português'); });
   $('#cvEye').textContent = U('coverEye'); $('#cvSub').textContent = LANG === 'en' ? L.subtituloEn : L.subtitulo; $('#cvLede').textContent = U('coverLede');
-  $('#cvGo').textContent = salvo && salvo.i > 0 ? U('coverRestart') : U('coverGo'); $('#cvCont').textContent = U('coverCont'); $('#cvHint').textContent = matchMedia('(pointer: coarse)').matches ? U('coverHint').replace(', com a seta →', '').replace(', the → key,', '') : U('coverHint');
+  $('#cvGo').textContent = salvo && salvo.i > 0 ? U('coverRestart') : U('coverGo'); $('#cvCont').textContent = U('coverCont'); $('#cvHint').textContent = U(matchMedia('(pointer: coarse)').matches ? 'coverHintT' : 'coverHint');
+  $('#som').setAttribute('aria-label', U('rotSom')); $('#menuReset').setAttribute('aria-label', U('rotReset')); $('#menuReset').title = U('rotReset'); $('#narizBtn').setAttribute('aria-label', U('rotNariz'));
+  document.querySelectorAll('#cxClose, #nzClose').forEach((b) => b.setAttribute('aria-label', U('rotFechar')));
   $('.tl .cap').textContent = U('capN'); $('#rhead').textContent = `${L.titulo} · ${LANG === 'en' ? L.subtituloEn : L.subtitulo}`;
   $('#narizBtn').title = U('narizT') + ' (N)';
   $('#rsEye').textContent = U('fimCap'); $('#rsH').textContent = U('ficou'); $('#rsSuas').textContent = U('suas'); $('#rsReler').textContent = U('reler');

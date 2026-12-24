@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kronk, the Ember · The Four Wills</title>
-<meta name="description" content="Capítulo X de As Quatro Vontades como livro interativo: Kronk, o bando, a Cidade-Espelho e o medo sem dono.">
+<meta name="description" content="Chapter X of The Four Wills as an interactive book: Kronk, the band, the Mirror City and the fear without an owner.">
 <meta name="theme-color" content="#140f0b">
 <meta property="og:title" content="Kronk, the Ember · The Four Wills">
 <meta property="og:image" content="assets/images/og-cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="livro.css?v=1014">
-<link rel="stylesheet" href="content/cap10/tema.css?v=1014">
+<link rel="stylesheet" href="livro.css?v=1022">
+<link rel="stylesheet" href="content/cap10/tema.css?v=1022">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦴</text></svg>">
 </head>
 <body data-zona="fome">
@@ -28,8 +28,8 @@
   <div class="tr">
     <button id="narizBtn" class="ic nariz" hidden aria-label="Nose"><svg viewBox="0 0 24 24"><path d="M11 3c-1 4-3 8-5 11-1 2 0 4 3 4 1 0 2-1 3-1s2 1 3 1c3 0 4-2 3-4"/><path d="M2 8c2-1 3 1 5 0M17 7c2-1 3 1 5 0"/></svg><span class="qt">0</span></button>
     <button class="ic lang txt" aria-label="Ler em português">PT</button>
-    <button id="som" class="ic" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
-    <button id="menuReset" class="ic" aria-label="Recomeçar o capítulo" title="Recomeçar o capítulo"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+    <button id="som" class="ic" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+    <button id="menuReset" class="ic" aria-label="Restart the chapter" title="Restart the chapter"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
   </div>
 </header>
 
@@ -68,7 +68,7 @@
       <div id="cxText"></div>
       <div class="cxnav"><button id="cxPrev">‹</button><span id="cxPg"></span><button id="cxNext">›</button></div>
     </div>
-    <button id="cxClose" class="ic" aria-label="Fechar">✕</button>
+    <button id="cxClose" class="ic" aria-label="Close">✕</button>
   </div>
 </section>
 
@@ -77,7 +77,7 @@
     <p class="eyebrow" id="nzSub"></p>
     <h2 id="nzTitle"></h2>
     <ul id="nzLista"></ul>
-    <button id="nzClose" class="ic" aria-label="Fechar">✕</button>
+    <button id="nzClose" class="ic" aria-label="Close">✕</button>
   </div>
 </section>
 
@@ -97,11 +97,12 @@
   </div>
 </section>
 
-<script src="content/cap10/chapter-config.js?v=1014"></script>
-<script src="capitulo10.js?v=1014"></script>
-<script src="jogos10.js?v=1014"></script>
-<script>/* modo de teste: só com ?teste=1 */ if (/[?&]teste=1/.test(location.search)) { window.__TESTE10 = true; document.write('<link rel="stylesheet" href="teste10.css?v=1014"><script src="teste10.js?v=1014"><\/script>'); }</script>
-<script src="batalha10.js?v=1014"></script>
-<script src="motor10.js?v=1014"></script>
+<script src="content/cap10/chapter-config.js?v=1022"></script>
+<script src="capitulo10.js?v=1022"></script>
+<script src="jogos10.js?v=1022"></script>
+<script>/* modo de teste: só com ?teste=1 */ if (/[?&]teste=1/.test(location.search)) { window.__TESTE10 = true; document.write('<link rel="stylesheet" href="teste10.css?v=1022"><script src="teste10.js?v=1022"><\/script>'); }</script>
+<script src="batalha10.js?v=1022"></script>
+<script src="cena-viva10.js?v=1022"></script>
+<script src="motor10.js?v=1022"></script>
 </body>
 </html>
