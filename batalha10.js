@@ -207,7 +207,6 @@ window.BATALHA10 = function (root, c) {
     const TOQ = matchMedia('(pointer: coarse)').matches, X0 = TOQ ? 440 : 260;   // no toque, o polegar esquerdo tampava o Kronk na borda
     let VW = W, camX = 0;   // celular em pé: a câmera mostra 860 px do mundo e segue o Kronk
     const K = { tipo: 'kronk', x: X0, dir: 1, est: 'guarda', a: 'guarda', f: 0, t: 0, hp: hpMax, inv: 0, cai: 0, vx: 0, fol: 100, folT: 1, esqT: -9 };
-    let vidas = 3;
     let furia = furia0, furiaMax = furia0, mortos = 0, golpes = 0, quedas = 0, tempo = 0, fim = false;
     let inimigos = [], flechas = [], parts = [], pocas = [], arcos = [], lento = 0, ensinouCheiro = false, flashB = 0, tela = 0, ondaI = 0, fase = 'luta', fila = [], seta = false, slide = 0, hitstop = 0, shake = 0, shakeM = 0, regen = 0, respT = 0, semLuta = 0, dorTela = 0;
     const quedasOnda = {}; let facil = 1, empurroes = 0, ensinouEmp = false; const mancando = ((st.jogos.chiado || {}).mordidas || 0) >= 2;
@@ -236,7 +235,7 @@ window.BATALHA10 = function (root, c) {
     let tresN = 0;
     function comecaOnda() {
       if (ondaI === 2 || (ondaI === 0 && !pausaCtl)) setTimeout(() => { if (!fim && fase === 'luta') fala('comeco', 0); }, 350);   // a primeira toca quando o cartão de controles sai
-      { PASSO = [.5, .45, .39][ondaI] || .45; SIL = [.62, .55, .5][ondaI] || .55; if (quedasOnda[chave()] >= 2) SIL += .1; }   // cada leva marcha mais depressa: o ouvido acompanha
+      { PASSO = [.5, .45, .39][ondaI] || .45; SIL = [.62, .55, .5][ondaI] || .55; const qd = quedasOnda[chave()] || 0; if (qd >= 2) SIL += qd >= 4 ? .22 : .1; if (qd >= 2) setTimeout(() => { if (!fim && fase === 'luta') legenda(cfg.legendas.silencio, 3000); }, 1200); }   // cada leva marcha mais depressa: o ouvido acompanha
       const o = TELAS[tela][ondaI]; fila = o.lista.map((t, i) => ({ t, i })); o._spawn = tempo; c0 = tempo;
       if (ondaI === 0 && !o._ensinou) { o._ensinou = true; legenda(mancando && cfg.legendas.manca ? cfg.legendas.manca : cfg.legendas.nariz, 2600); setTimeout(() => { if (!fim) legenda(cfg.legendas.compasso, 2600); }, 2900); } o._fim = false;
       if (o.lista[0] === 'simon') {
@@ -644,17 +643,8 @@ window.BATALHA10 = function (root, c) {
       } else { K.va = 0; K.mvDir = 0; if (K.est !== 'guarda') { K.est = 'guarda'; poe(K, 'guarda'); } avanca(K, dt); }
     }
     function reergue() {
-      // a onda recomeça na mesma tela, com a fúria do começo
-      vidas--;
-      if (vidas <= 0) {
-        // três vezes no chão: as Goelas desde o começo
-        vidas = 3; tela = 0; ondaI = 0; mortos = 0; furia = furia0; K.hp = hpMax; K.fol = 100; K.est = 'guarda'; poe(K, 'guarda'); K.inv = 1.2; K.x = X0;
-        inimigos = []; flechas = []; pocas = []; fase = 'chegou'; chegou = tempo; seta = false;
-        TELAS.forEach((t) => t.forEach((o) => { o._fim = false; }));
-        legenda(cfg.legendas.recomeca || 'Três vez no chão. Começar de novo.', 3000);
-        return;
-      }
-      const k = chave(); quedasOnda[k] = (quedasOnda[k] || 0) + 1; if (quedasOnda[k] >= 2) { facil = .8; SIL = .65; }
+      // só a leva em que ele caiu recomeça: o que já foi vencido não volta
+      const k = chave(); quedasOnda[k] = (quedasOnda[k] || 0) + 1; facil = quedasOnda[k] >= 4 ? .6 : quedasOnda[k] >= 2 ? .8 : 1;
       K.hp = hpMax; furia = furia0; K.fol = 100; K.est = 'guarda'; poe(K, 'guarda'); K.inv = 1.2; K.x = X0;
       inimigos = inimigos.filter((e) => e.morto && e.some > 0); flechas = [];
       comecaOnda();
@@ -872,8 +862,7 @@ window.BATALHA10 = function (root, c) {
       // a vida e o fôlego do Kronk: dois traços no chão, embaixo dele
       if (K.est !== 'cai' && fase !== 'fim') {
         const w = 140, x0 = K.x - w / 2, y0 = CHAO + 20, v = clamp(K.hp / hpMax, 0, 1), f = K.fol / 100;
-        cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(x0 - 3, y0 - 3, w + 6, 22); cx.fillRect(x0 - 34, y0 - 3, 28, 22);
-        for (let i = 0; i < 3; i++) { cx.fillStyle = i < vidas ? '#efe6d6' : 'rgba(239,230,214,.18)'; cx.fillRect(x0 - 30 + i * 8, y0, 5, 16); }
+        cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(x0 - 3, y0 - 3, w + 6, 22);
         cx.fillStyle = K.dor > 0 ? '#ffffff' : '#c0281c'; cx.fillRect(x0, y0, w * v, 7);
         cx.fillStyle = K.folPisca > 0 ? (Math.floor(K.folPisca * 16) % 2 ? '#ff6a3a' : '#5a1a0a') : f < .34 ? '#c8643a' : '#e8c874';
         cx.fillRect(x0, y0 + 10, w * f, 6);
@@ -909,7 +898,7 @@ window.BATALHA10 = function (root, c) {
       // a seta: a tela abriu
       if (fase === 'saida') { const a = .5 + .5 * Math.sin(tempo * 6); cx.fillStyle = `rgba(255,226,173,${a})`; cx.font = 'bold 96px serif'; cx.textAlign = 'left'; cx.fillText('←', 40, H * .42); }
       // o compasso: três pontos e um vazio, nas duas primeiras levas
-      if (fase === 'luta' && ondaI < 2 && inimigos.some((e) => e.tipo === 'tacet' && !e.morto)) {
+      if (fase === 'luta' && (ondaI < 2 || quedasOnda[chave()] >= 2) && inimigos.some((e) => e.tipo === 'tacet' && !e.morto)) {
         const pa = passoAtual(), x0 = VW / 2 - 90;
         for (let i = 0; i < 4; i++) { const on = i === pa; cx.beginPath(); cx.arc(x0 + i * 60, 70, i === 3 ? 16 : 11, 0, 6.3); if (i === 3) { cx.strokeStyle = on ? 'rgba(255,226,150,.95)' : 'rgba(255,226,150,.3)'; cx.lineWidth = on ? 5 : 3; cx.stroke(); } else { cx.fillStyle = on ? 'rgba(230,200,150,.95)' : 'rgba(230,200,150,.25)'; cx.fill(); } }
       }

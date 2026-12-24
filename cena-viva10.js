@@ -25,8 +25,10 @@ const abre = (nome, comeca) => (k) => new Promise((ok) => {
   const t = setTimeout(nada, 3500);
   PRECISA[nome]().then((im) => { if (saiu) return; saiu = true; clearTimeout(t); comeca(im, k, ok); }).catch(nada);
 });
+const SONS = { ronco: ['ronco-ultimo-folego', 'flecha-couro', 'coracao-rapido'], gelo: ['rajada-corpo'] };
 window.CENA_VIVA10 = {
-  prepara: (q, A) => { PRECISA[q]().catch(() => {}); if (q === 'ronco') preparaVideo(); if (A && A.ctx) (q === 'ronco' ? ['ronco-ultimo-folego', 'flecha-couro', 'coracao-rapido'] : ['rajada-corpo']).forEach((s) => A.buf(SFX + s + '.mp3')); },
+  _: { palco, pega, abre, PRECISA, sons: SONS },   // para o jogo da praça (praca10.js)
+  prepara: (q, A) => { if (!PRECISA[q]) return; PRECISA[q]().catch(() => {}); if (q === 'ronco') preparaVideo(); if (A && A.ctx) (SONS[q] || []).forEach((s) => A.buf(SFX + s + '.mp3')); },
   ronco: abre('ronco', cenaRonco), gelo: abre('gelo', cenaGelo),
 };
 

@@ -96,7 +96,9 @@ function ronco(root, c) { return new Promise((resolve) => {
 
 // ==================================================================== JOGO 3 · MEDO SEM DONO
 // Fato do mundo: a pedra joga o som pro lado contrário do dela, e o medo do bando é a comida dela. O som mente, mas a mentira tem lado.
-const LEV = [{ som: 'assobio', n: 1, anda: 0 }, { som: 'mae', n: 1, anda: 1 }, { som: 'compasso', n: 2, anda: 0, velho: 1 }, { som: 'gup', n: 1, anda: 1, gup: 1 }];
+// São quatro Verthane (g06): na terceira rodada há duas pedras, o velho esvazia uma e a outra foge; é ela que volta na última.
+const CARA = (n) => (window.AQV_LEVE || ((x) => x))('assets/images/possuido-' + n + '.jpg');
+const LEV = [{ som: 'assobio', n: 1, anda: 0 }, { som: 'mae', n: 1, anda: 1 }, { som: 'compasso', n: 2, anda: 0, velho: 1, uma: 1 }, { som: 'gup', n: 1, anda: 1, gup: 1 }];
 function modeloMedo(lv, medo0, ajuda) {
   const m = (x) => ((x % 8) + 8) % 8, M = { medo: medo0, P: [], fora: [], gup: null, velho: !!lv.velho, sons: [], marca: {}, turnos: 0, lv };
   const s0 = Math.floor(Math.random() * 8); for (let i = 0; i < lv.n; i++) M.P.push({ s: m(s0 + i * 3), d: Math.random() < .5 ? 1 : -1, anel: 0 }); if (lv.gup) M.gup = m(s0 + (Math.random() < .5 ? 2 : -2));
@@ -111,54 +113,62 @@ function modeloMedo(lv, medo0, ajuda) {
   return M;
 }
 function medo(root, c) { return new Promise((resolve) => {
-  const { A, st } = c, t = (k) => c.sub(c.tr(L.medo.t[k])), nomeSom = (k) => c.sub(c.tr(L.medo.t[k])); let leva = 0, M, sel = null, quedas = 0, errou = 0, turnos = 0, medoMax = 0, veu = false, fim = false, segura = false;
-  const luta = st.jogos.escada || {}, ferido = Math.min(24, 4 * (luta.golpesRecebidos || 0));
-  root.innerHTML = `<div class="n10"><div class="n10-leg" aria-live="polite"></div><div class="m10" style="background-image:url('${(window.AQV_LEVE || ((x) => x))(L.medo.img)}')"><div class="m10-c"><i style="background-image:url('assets/images/rostos/kronk-jogo.jpg')"></i></div></div><div class="n10-st"></div><div class="m10-med"><b></b></div><div class="n10-bar"></div></div>`;
+  const { A, st } = c, t = (k) => c.sub(c.tr(L.medo.t[k])), nomeSom = (k) => c.sub(c.tr(L.medo.t[k])); let leva = 0, M, sel = null, quedas = 0, errou = 0, fugiu = false, turnos = 0, medoMax = 0, veu = false, fim = false, segura = false;
+  const quemAchou = st.escolhas.casca, luta = st.jogos.escada || {}, ferido = Math.min(24, 4 * (luta.golpesRecebidos || 0));
+  root.innerHTML = `<div class="n10"><div class="n10-leg" aria-live="polite"></div><div class="m10" style="background-image:url('${(window.AQV_LEVE || ((x) => x))(L.medo.img)}')"><div class="m10-esc"></div><div class="m10-c"><i style="background-image:url('assets/images/rostos/kronk-jogo.jpg')"></i></div></div><div class="n10-st"></div><div class="n10-bar"></div></div>`;
   const $ = (s) => root.querySelector(s), leg = $('.n10-leg'), pal = $('.m10'), bar = $('.n10-bar'), diz = (x) => { leg.textContent = x; }, pos = (s, r) => [50 + Math.sin(s * Math.PI / 4) * r, 50 - Math.cos(s * Math.PI / 4) * r];
   const lados = [...Array(8)].map((_, s) => { const b = document.createElement('button'), [x, y] = pos(s, 37); b.className = 'm10-l'; b.dataset.s = s; b.style.left = x + '%'; b.style.top = y + '%'; b.onclick = () => { if (veu || segura || fim) return; sel = s; desenha(); }; pal.appendChild(b); return b; });
   function botoes() { bar.innerHTML = ['cheirar', 'agarrar', 'juntar'].map((a) => `<button class="n10-b" data-a="${a}" ${a !== 'juntar' && sel == null ? 'disabled' : ''}>${c.esc(t(a))}</button>`).join(''); bar.querySelectorAll('button').forEach((b) => { b.onclick = () => acao(b.dataset.a); }); if (M.velho || (M.medo > 50 && (M.j || 0) < 3)) bar.querySelector('[data-a=juntar]').classList.add('pede'); }
   function desenha() {
     medoMax = Math.max(medoMax, M.medo);
     lados.forEach((b, s) => { const k = M.marca[s]; b.className = 'm10-l' + (sel === s ? ' sel' : '') + (M.sons.includes(s) ? ' som' : '') + (k ? ' ' + (k.r === 'gup' ? 'perto' : k.r) : ''); b.textContent = k ? (k.r === 'pedra' ? t('pedra') + (k.d ? (k.d > 0 ? ' ↻' : ' ↺') : '') : k.r === 'gup' ? t('gupC') : t(k.r)) : M.sons.includes(s) ? nomeSom(M.lv.som) : ''; });
-    pal.querySelectorAll('.m10-cr').forEach((e) => e.remove()); M.fora.forEach((s) => { const e = document.createElement('i'), [x, y] = pos(s, 22); e.className = 'm10-cr'; e.style.left = x + '%'; e.style.top = y + '%'; pal.appendChild(e); });
-    $('.m10-med b').style.width = M.medo + '%'; $('.n10-st').textContent = `${t('medo')} · ${leva + 1}/${LEV.length}`; if (!segura) botoes();
+    pal.querySelectorAll('.m10-cr,.m10-gira').forEach((e) => e.remove()); if (M.dica && M.dica.s != null) lados[M.dica.s].classList.add('ajuda'); if (M.dica && M.dica.gira) { const g = document.createElement('div'); g.className = 'm10-gira'; g.textContent = M.dica.gira > 0 ? '↻' : '↺'; pal.appendChild(g); } M.fora.forEach((s) => { const e = document.createElement('i'), [x, y] = pos(s, 22); e.className = 'm10-cr'; e.style.left = x + '%'; e.style.top = y + '%'; pal.appendChild(e); });
+    pal.style.setProperty('--luz', (66 - .54 * M.medo).toFixed(1) + '%'); $('.n10-st').textContent = `${t('medo')} · ${leva + 1}/${LEV.length}`; if (!segura) botoes();
     if (A.ctx && A.on && A.setZone) A.setZone(M.medo >= 55 ? 'medoAlto' : 'medo');
   }
   function toca() { M.soa(); if (!A.ctx || !A.on) return; const N = { assobio: 'assobio-lamina', mae: 'mae-chama', compasso: 'compasso-falso', gup: 'choro-gup' }; M.sons.forEach((s, i) => A.buf('assets/audio/sfx/' + N[M.lv.som] + '.mp3').then((bf) => { if (!bf || fim) return; const n = A.ctx.createBufferSource(), g = A.ctx.createGain(); n.buffer = bf; g.gain.value = .75; if (A.ctx.createStereoPanner) { const p = A.ctx.createStereoPanner(); p.pan.value = Math.sin(s * Math.PI / 4); n.connect(p); p.connect(g); } else n.connect(g); g.connect(A.fx); n.start(A.ctx.currentTime + i * .7); })); }
   function cartao(l, bt, fn, quem) { veu = true; const v = document.createElement('div'); v.className = 'jx-veu' + (quem ? ' fala' : ''); v.innerHTML = (quem ? `<div class="quem"><i style="background-image:url('assets/images/rostos/aheryn-jogo.jpg')"></i>${c.esc(c.sub('{AH}'))}</div>` : '') + l.map((x) => `<p>${c.esc(x)}</p>`).join('') + `<button class="jx-b">${c.esc(bt)}</button>`; root.firstChild.appendChild(v); v.querySelector('button').onclick = () => { v.remove(); veu = false; fn && fn(); }; if (BOT()) setTimeout(() => v.querySelector('button').click(), 20); }
   function comeca() {
-    M = modeloMedo(LEV[leva], quedas ? 0 : ferido, quedas); sel = null; toca(); desenha();
-    diz(leva === 0 ? (ferido >= 12 && !quedas ? t('sangue') : t('escolhe')) : t(leva === 1 ? 'anda' : leva === 2 ? 'duas' : 'gupF'));
+    M = modeloMedo(LEV[leva], quedas ? 0 : ferido, quedas); sel = null; M.dica = null;
+    // quem achou o bicho de casca (f02) ajuda aqui, cada um do seu jeito
+    if (quemAchou === 'gup' && (leva === 1 || leva === 2)) { const x = M.vivos()[0]; M.dica = { s: x.s, quem: 'gup' }; }
+    if (quemAchou === 'ikk' && leva === 1) M.dica = { gira: M.vivos()[0].d, quem: 'ikk' };
+    toca(); desenha();
+    diz(leva === 0 ? (ferido >= 12 && !quedas ? t('sangue') : t('escolhe')) : t(leva === 1 ? 'anda' : leva === 2 ? 'duas' : 'gupF') + (M.dica ? ' ' + t(M.dica.quem === 'gup' ? 'gupVe' : 'ikkVe') : ''));
   }
   function passa(extra, manter) {
-    turnos++; const ev = M.fecha(extra); if (!manter) M.marca = {}; if (ev === 'saiu') { if (A.ctx && A.on) A.sfx('crianca-som', .4); setTimeout(() => !veu && !segura && diz(t('saiu')), 1300); }
+    turnos++; const ev = M.fecha(extra); if (M.dica && M.dica.s != null) M.dica = null; if (!manter) M.marca = {}; if (ev === 'saiu') { if (A.ctx && A.on) A.sfx('crianca-som', .4); setTimeout(() => !veu && !segura && diz(t('saiu')), 1300); }
     if (M.medo >= 100) { quedas++; c.registrar('medo_cheio', String(leva)); desenha(); return cartao([t('cheio')], c.sub(c.tr(L.medo.t.juntar)), comeca); }
     toca(); desenha();
   }
   function acao(a) {
     if (veu || segura || fim) return;
-    if (a === 'juntar') { M.fora = []; M.medo = clamp(M.medo - [28, 18, 8][Math.min(2, M.j || 0)], 0, 100); M.j = (M.j || 0) + 1; if (M.velho) { M.velho = false; diz(c.sub(c.tr(L.medo.t.bronze))); c.narrate && c.narrate('C-bronze'); } else diz(t('junta')); return passa(0, !M.lv.anda); }
+    if (a === 'juntar') { M.fora = []; M.medo = clamp(M.medo - [28, 18, 8][Math.min(2, M.j || 0)] - (quemAchou === 'kronk' ? 10 : 0), 0, 100); M.j = (M.j || 0) + 1; if (M.velho) { M.velho = false; diz(c.sub(c.tr(L.medo.t.bronze))); c.narrate && c.narrate('C-bronze'); } else diz(t('junta')); return passa(0, !M.lv.anda); }
     if (sel == null) return; const s = sel;
     if (a === 'cheirar') { if (A.ctx && A.on) A.fareja(); const x = M.cheira(s); diz(t(x.r === 'pedra' ? (x.d ? 'achouAnda' : 'achou') : x.r === 'gup' ? 'gupL' : x.r === 'perto' ? 'pertoL' : M.sons.includes(s) ? 'somMente' : 'nadaL')); if (M.lv.anda) M.marca = {}; M.marca[s] = x; return passa(0, true); }
     M.fora = M.fora.filter((x) => x !== s);
     if (s === M.gup) { M.gup = null; M.medo = clamp(M.medo - 15, 0, 100); diz(c.sub(c.tr(L.medo.t.aqui))); c.narrate && c.narrate('C-aqui'); if (A.ctx && A.on) A.sfx('crianca-som', .6); return M.vivos().length ? passa(0) : proxima(); }
-    const p = M.vivos().find((q) => q.s === s); if (!p) { errou++; diz(t(M.sons.includes(s) ? 'somMente' : 'vazio')); return passa(14, !M.lv.anda); }
+    const p = M.vivos().find((q) => q.s === s); if (!p) { errou++; diz(t(M.sons.includes(s) ? 'somMente' : 'vazio')); return passa(24, !M.lv.anda); }
     if (M.velho) { diz(t('velho')); return passa(6, true); }
     seguraP(p);
   }
   function seguraP(p) {
-    segura = true; diz(t('segura')); if (A.ctx && A.on) A.sfx('segurar-pedra', .7); bar.innerHTML = `<button class="n10-b pede" style="min-height:84px;position:relative;overflow:hidden"><b style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,211,122,.45)"></b><span style="position:relative">${c.lang === 'en' ? 'Hold' : 'Segurar'}</span></button>`;
-    const b = bar.querySelector('button'), enche = b.querySelector('b'); let on = false, usou = false, tS = 0, last = performance.now();
+    segura = true; diz(t('segura')); if (A.ctx && A.on) { A.sfx('segurar-pedra', .7); A.sfx('possuido-sussurro', .55); }
+    const cara = document.createElement('div'); cara.className = 'm10-cara'; cara.innerHTML = `<i style="background-image:url('${CARA(leva + 1)}')"></i><p>${c.esc(t('segura'))}</p><button class="n10-b pede" style="position:relative;overflow:hidden"><b style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,211,122,.45)"></b><span style="position:relative">${c.lang === 'en' ? 'Hold' : 'Segurar'}</span></button>`; root.firstChild.appendChild(cara);
+    const foto = cara.querySelector('i'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; bar.innerHTML = '';
+    const b = cara.querySelector('button'), enche = b.querySelector('b'); let on = false, usou = false, tS = 0, last = performance.now();
     const dn = (e) => { e.preventDefault(); on = usou = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} }, up = () => { if (on) tS = performance.now(); on = false; }, kd = (e) => { if (e.code === 'Space') { e.preventDefault(); on = usou = true; } }, ku = (e) => { if (e.code === 'Space') up(); };
     b.addEventListener('pointerdown', dn); b.addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('keydown', kd); addEventListener('keyup', ku);
-    const sai = () => { segura = false; removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', kd); removeEventListener('keyup', ku); };
-    const f = (now) => { if (fim) return sai(); const dt = Math.min(.05, (now - last) / 1000); last = now; if (on) p.anel = Math.min(1, p.anel + dt / (2 + M.medo / 60)); enche.style.width = p.anel * 100 + '%';
-      if (p.anel >= 1) { sai(); p.vazio = true; M.medo = clamp(M.medo - 25, 0, 100); if (A.ctx && A.on) A.sfx('expulsao', .8); c.registrar('medo_esvaziou', String(leva)); diz(t('esvazia')); M.marca = {}; sel = null; if (M.vivos().length || M.gup != null) return passa(0); return proxima(); }
+    const sai = () => { segura = false; cara.remove(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', kd); removeEventListener('keyup', ku); };
+    const f = (now) => { if (fim) return sai(); const dt = Math.min(.05, (now - last) / 1000); last = now; if (on) p.anel = Math.min(1, p.anel + dt / ((quemAchou === 'kronk' ? .6 : 1) * (2 + M.medo / 60))); enche.style.width = p.anel * 100 + '%';
+      { const r = 1 - p.anel, tr = calmo ? 0 : r * (on ? 5 : 2.4); foto.style.transform = `translate(${(Math.sin(now / 23) * tr).toFixed(1)}px,${(Math.cos(now / 19) * tr).toFixed(1)}px) scale(${(1.03 + .09 * (on ? p.anel : 0)).toFixed(3)})`; foto.style.filter = `brightness(${(1 - .25 * p.anel).toFixed(2)}) saturate(${(1.2 - .9 * p.anel).toFixed(2)})`; }
+      if (p.anel >= 1) { sai(); p.vazio = true; M.medo = clamp(M.medo - 25, 0, 100); if (A.ctx && A.on) A.sfx('expulsao', .8); c.registrar('medo_esvaziou', String(leva)); diz(t('esvazia')); M.marca = {}; sel = null; if (M.lv.uma && M.vivos().length) { M.P = []; fugiu = true; return proxima(); } if (M.vivos().length || M.gup != null) return passa(0); return proxima(); }
       if (usou && !on && now - tS > 550) { sai(); p.anel /= 2; diz(t('escapou')); return passa(6); } requestAnimationFrame(f); };
     requestAnimationFrame(f);
   }
-  function proxima() { M.sons = []; M.marca = {}; desenha(); const vai = () => { leva++; if (leva >= LEV.length) return termina(); comeca(); }; if (leva === 0) return cartao([c.sub(c.tr(L.medo.t.expl1)), c.sub(c.tr(L.medo.t.expl2))], c.sub(c.tr(L.medo.t.seguir)), vai, 'ah'); veu = true; setTimeout(() => { veu = false; vai(); }, BOT() ? 10 : 1200); }
+  function proxima() { M.sons = []; M.marca = {}; desenha(); const vai = () => { leva++; if (leva >= LEV.length) return termina(); comeca(); }; if (leva === 0) return cartao([c.sub(c.tr(L.medo.t.expl1)), c.sub(c.tr(L.medo.t.expl2))], c.sub(c.tr(L.medo.t.seguir)), vai, 'ah'); veu = true; if (fugiu) { fugiu = false; diz(t('esvazia') + ' ' + t('foge')); if (A.ctx && A.on) A.sfx('grakh-correm', .3); return setTimeout(() => { veu = false; vai(); }, BOT() ? 10 : 2600); } setTimeout(() => { veu = false; vai(); }, BOT() ? 10 : 1200); }
   function termina() { if (fim) return; fim = true; resolve({ derrotas: quedas, vazios: errou, turnos, medoMax: Math.round(medoMax), pontos: Math.max(1000, 5200 - 450 * quedas - 150 * errou - 60 * Math.max(0, turnos - 16) + (medoMax < 60 ? 400 : 0)) }); }
+  [1, 2, 3, 4].forEach((n) => { new Image().src = CARA(n); });   // os rostos já prontos antes de o Kronk agarrar
   root.__M = () => M; comeca(); if (!st.jogos.medo) cartao([t('r1'), t('r2'), t('r3')], c.sub(c.tr(L.medo.t.comecar)));
   if (BOT()) setTimeout(termina, 200);
 }); }

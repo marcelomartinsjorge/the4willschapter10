@@ -547,9 +547,9 @@ function agendaPortoes(itens, els, aoAcabar) {
       if (!w.isConnected) return;
       // cena viva neste ponto da página (uma vez só). Vista até o fim, ela já disse as linhas dela: não repete voz nem som
       const pag = P[st.i], cp = pag && pag.cenaPortao, cv = window.CENA_VIVA10;
-      if (cp && cv && cp.p === g && els[0] === txt.children[0] && !st.feitos['cv:' + pag.id]) {
+      if (cp && cv && cv[cp.cena] && cp.p === g && els[0] === txt.children[0] && !st.feitos['cv:' + pag.id]) {
         b.disabled = true; A.stopNarr(); st.feitos['cv:' + pag.id] = 1;
-        cv[cp.cena]({ A, U, voz: vozUrl, linhas: els.slice(g, cp.ate + 1).map((el) => el.textContent) }).then((viu) => {
+        cv[cp.cena]({ A, U, L, st, tr, sub, voz: vozUrl, linhas: els.slice(g, cp.ate + 1).map((el) => el.textContent) }).then((viu) => {
           salvar(); if (P[st.i] !== pag || !w.isConnected) return;
           if (!viu) { b.disabled = false; b.onclick(); return; }
           w.remove(); const prox = gates.findIndex((x) => x > cp.ate), fim2 = prox < 0 ? n : gates[prox];
