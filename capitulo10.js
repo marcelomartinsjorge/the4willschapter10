@@ -640,7 +640,7 @@ window.LIVRO = {
             se(perto, Q('ikk', T('— Cortar!', '— Cut!'))),
             se(perto, T('{VELHO} rir sem som, do outro lado do Ronco.', '{VELHO} laugh without sound, on the other side of the Rumble.')),
             se(amiga, Q('ikk', T('— Aqui. Carne abrir sozinha. — Ikk mostrar c’a ponta da faca.', '— Here. Meat open by itself. — Ikk show with the knife tip.'))),
-            se(amiga, T('Kronk fazer. Sair torto. Ikk rir pelo nariz.', 'Kronk do it. Come out crooked. Ikk laugh through her nose.')),
+            se(amiga, T('Kronk fazer. Sair torto. Ikk rir. Ikk virar a cara pra rir.', 'Kronk do it. Come out crooked. Ikk laugh. Ikk turn her face away to laugh.')),
             se(fria, T('Ikk tirar a carne da frente de Kronk.', 'Ikk take the meat away from Kronk.')),
             se(fria, Q('ikk', T('— Kronk quebrar carne. Kronk carregar. Ikk cortar.', '— Kronk break meat. Kronk carry. Ikk cut.'))),
           ] },
@@ -1012,8 +1012,8 @@ window.LIVRO = {
       escolha: { id: 'escuro', pergunta: T('No escuro', 'In the dark'), opcoes: [
         { id: 'hessa', fala: true, txt: T('VELHO CONHECER HESSA. HESSA SER COMO, ANTES?', 'OLD ONE KNOW HESSA. HESSA BE HOW, BEFORE?'), af: { ah: 1 },
           resultado: [
-            se(C('no V, a Hessa confiava no velho', (st) => c5(st).hessaFaixa === 'confianca'), Q('ah', T('— Ela me deixou costurar o braço dela e não fez um som. Depois me disse, na minha língua, que eu costurava mal.', '— She let me stitch her arm and did not make a sound. Then she told me, in my own tongue, that I stitched badly.'))),
-            se(C('no V, a Hessa respeitava o velho', (st) => c5(st).hessaFaixa === 'respeito'), Q('ah', T('— Ela aprendia tudo olhando. Eu mostrava uma vez, ela fazia melhor. Nunca agradeceu, e eu nunca esperei que agradecesse.', '— She learned everything by watching. I showed her once, she did it better. She never thanked me, and I never expected her to.'))),
+            se(C('no V, a Hessa confiava no velho e ele cuidou do braço dela', (st) => c5(st).hessaFaixa === 'confianca' && !!c5(st).cuidouHessa), Q('ah', T('— Ela me deixou passar graxa no braço dela e não fez um som. Depois me disse, na minha língua, que eu era lento.', '— She let me put grease on her arm and did not make a sound. Then she told me, in my own tongue, that I was slow.'))),
+            se(C('no V, a Hessa respeitava o velho (ou confiava, sem ele ter cuidado do braço dela)', (st) => c5(st).hessaFaixa === 'respeito' || (c5(st).hessaFaixa === 'confianca' && !c5(st).cuidouHessa)), Q('ah', T('— Ela aprendia tudo olhando. Eu mostrava uma vez, ela fazia melhor. Nunca agradeceu, e eu nunca esperei que agradecesse.', '— She learned everything by watching. I showed her once, she did it better. She never thanked me, and I never expected her to.'))),
             se(C('no V, a Hessa era neutra, fria ou hostil com o velho (ou sem o V)', (st) => !['confianca', 'respeito'].includes(c5(st).hessaFaixa)), Q('ah', T('— Ela não gostava de mim. Mas ficava perto quando eu trabalhava. Acho que queria ver o que eu fazia antes de decidir.', '— She did not like me. But she stayed near when I worked. I think she wanted to see what I did before she decided.'))),
             T('Kronk guardar o que o velho dizer de Hessa. Igual guardar cheiro.', 'Kronk keep what the old one say of Hessa. Same as keep smell.'),
           ] },
@@ -1037,10 +1037,10 @@ window.LIVRO = {
             T('— NUM SER SÓ PEDRA. ÁGUA, LÁ. BICHO DE CASCA, LÁ. GUP, AQUI.', '— NOT BE ONLY STONE. WATER, THERE. SHELL BEAST, THERE. GUP, HERE.'),
             T('O velho fechar o olho. Cheirar outra vez.', 'The old one close his eyes. Smell again.'),
             Q('ah', T('— Gup cheira a… Gup.', '— Gup smells of… Gup.')),
-            T('Kronk rir. Riso sair pelo nariz. Igual Dorgh.', 'Kronk laugh. Laugh come out through the nose. Like Dorgh.'),
+            T('Kronk rir. Riso curto. Igual Dorgh.', 'Kronk laugh. Short laugh. Like Dorgh.'),
           ] },
         { id: 'dormir', silencio: true, txt: T('Dormir.', 'Sleep.'),
-          resultado: [T('O velho ficar acordado, encostado. Quando Kronk acordar, o velho dormir sentado. Velho da luz dormir pouco. Hoje dormir.', 'The old one stay awake, leaning. When Kronk wake, the old one be asleep sitting up. Old one of light sleep little. Today sleep.')] },
+          resultado: [T('O velho ficar encostado. Quando Kronk acordar, o velho sentado, olho aberto. Kronk passar a mão na frente. O velho num ver.', 'The old one stay leaning. When Kronk wake, the old one sitting, eyes open. Kronk pass hand in front. The old one not see.')] },
       ] } },
 
     // ===================================================== PARTE VII · MEDO SEM DONO
@@ -1122,7 +1122,7 @@ window.LIVRO = {
         T('— MEDO SEM DONO.', '— FEAR WITH NO OWNER.'),
         T('O velho repetir.', 'The old one repeat it.'),
         Q('ah', T('— Medo sem dono. É um nome melhor que todos os que eu conheço.', '— Fear with no owner. It is a better name than any I know.')),
-        se(C('no IX, o velho contou tudo da mesa (kronkSabe = tudo)', (st) => sabe(st) === 'tudo'), Q('ah', T('— Os quatro da mesa repartiram entre si o que se sente: a força, a fome, o segredo, a honra. O medo ficou de fora. Medo sem dono fica, junta, igual água no fundo de um poço, e um dia anda sozinho. Entra em quem estiver sentindo o mesmo.', '— The four at the table shared out among themselves what can be felt: strength, hunger, secrecy, honour. Fear was left out. Fear with no owner stays, gathers, like water at the bottom of a well, and one day it walks on its own. It gets into whoever is feeling the same thing.'))),
+        se(C('no IX, o velho contou tudo da mesa (kronkSabe = tudo)', (st) => sabe(st) === 'tudo'), Q('ah', T('— Os quatro da mesa repartiram entre si o que se sente: a ordem, a fome, o segredo, a medida. O medo ficou de fora. Medo sem dono fica, junta, igual água no fundo de um poço, e um dia anda sozinho. Entra em quem estiver sentindo o mesmo.', '— The four at the table shared out among themselves what can be felt: order, hunger, secrecy, measure. Fear was left out. Fear with no owner stays, gathers, like water at the bottom of a well, and one day it walks on its own. It gets into whoever is feeling the same thing.'))),
         se(C('no IX, o velho contou só o fio, ou nada (ou sem o IX)', (st) => sabe(st) !== 'tudo'), Q('ah', T('— Há coisas que se sentem e que ninguém reclama como suas. O medo é a maior delas. Fica, junta, igual água no fundo de um poço, e um dia anda sozinho. Entra em quem estiver sentindo o mesmo.', '— There are things that are felt and that no one claims as their own. Fear is the biggest of them. It stays, gathers, like water at the bottom of a well, and one day it walks on its own. It gets into whoever is feeling the same thing.'))),
         Q('ah', T('— Aqui embaixo, o meu povo teve medo uma noite inteira, e morreu tendo. Os Verthane chegaram presos, no escuro, no meio dos ossos. Sentiram o mesmo. Foi a porta.', '— Down here my people were afraid for a whole night, and died that way. The Verthane arrived trapped, in the dark, among the bones. They felt the same thing. That was the door.')),
         T('Kronk pensar. As cria perto de Kronk. Medo sem dono num entrar nelas.', 'Kronk think. The cubs near Kronk. Fear with no owner not get into them.'),
@@ -1176,7 +1176,7 @@ window.LIVRO = {
 
     { id: 'h02', zona: 'neve', fundo: (st) => ({ img: IMG(faixaIkk(st) === 'perto' ? 'h02-ikk-neve' : 'h02-vento'), dim: .4, clima: 'cinza' }),
       texto: [
-        T('O frio bater. As cria tremer. Os velho tremer. Ikk tremer. O velho da luz tremer, e rir.', 'The cold strike. The cubs shake. The old ones shake. Ikk shake. The old one of light shake, and laugh.'),
+        T('O frio bater. As cria tremer. Os velho tremer. Ikk tremer. O velho da luz num tremer. O velho rir.', 'The cold strike. The cubs shake. The old ones shake. Ikk shake. The old one of light not shake. The old one laugh.'),
         T('O frio num bater em Kronk.', 'The cold not strike Kronk.'),
         T('As cria correr pra Kronk. Todas. Gup subir no ombro.', 'The cubs run to Kronk. All of them. Gup climb onto his shoulder.'),
         se(perto, T('Ikk encostar em Kronk. Num dizer que ser por causa do frio.', 'Ikk lean against Kronk. Not say it be because of the cold.')),
@@ -1209,7 +1209,7 @@ window.LIVRO = {
         se(C('Gup, no VI, ouviu do Kronk: “DIA COMIDO SER LUA.”', (st) => p21(st) === 'lua'), Q('gup', T('— Dia comido ser lua — Gup dizer, baixinho.', '— Day eaten be moon — Gup say, very low.'))),
         se(maiorSim, T('Kronk olhar a coisa grande. Endireitar as costa.', 'Kronk look at the big thing. Straighten his back.')),
         se(C('disse que é o Maior, e a Ikk está perto ou é amiga', (st) => st.f.maior === 'sim' && faixaIkk(st) !== 'fria'), Q('ikk', T('— Aqui Kronk num ser o maior — Ikk dizer. E rir, c’a cara na pele de Kronk.', '— Here Kronk not be the biggest — Ikk say. And laugh, with her face against Kronk skin.'))),
-        se(maiorNao, T('Kronk rir pelo nariz. Kronk ser Kronk.', 'Kronk laugh through his nose. Kronk be Kronk.')),
+        se(maiorNao, T('Kronk rir. Kronk ser Kronk.', 'Kronk laugh. Kronk be Kronk.')),
         T('O velho parar na neve. Puxar o ar.', 'The old one stop in the snow. Pull in the air.'),
         Q('ah', T('— Nuuk.', '— Nuuk.')),
         T('Coisa grande ter nome. Nuuk.', 'Big thing have a name. Nuuk.'),
@@ -1336,7 +1336,7 @@ window.LIVRO = {
     const fx = faixaIkk(st);
     // só o que aconteceu mesmo na leitura desta pessoa
     const ikkN = st.f.ikkTesta ? 'perto' : st.f.ikkFaca && st.f.ikkFaca !== 'perto' ? st.f.ikkFaca : null;
-    if (ikkN) notas.push(ikkN === 'perto' ? t(T('Ikk: dormiu com a testa encostada na sua.', 'Ikk: slept with her forehead against yours.')) : ikkN === 'amiga' ? t(T('Ikk: riu pelo nariz da sua faca torta.', 'Ikk: laughed through her nose at your crooked knife.')) : t(T('Ikk: tirou a carne da sua frente.', 'Ikk: took the meat away from you.')));
+    if (ikkN) notas.push(ikkN === 'perto' ? t(T('Ikk: dormiu com a testa encostada na sua.', 'Ikk: slept with her forehead against yours.')) : ikkN === 'amiga' ? t(T('Ikk: virou a cara para rir do seu corte torto.', 'Ikk: turned her face away to laugh at your crooked cut.')) : t(T('Ikk: tirou a carne da sua frente.', 'Ikk: took the meat away from you.')));
     if (st.escolhas.escuro) notas.push(c9(st).disseNome ? t(T('Aheryn: sentou do seu lado “por causa do frio”, e sabe que você tem a mesma maldição que ele.', 'Aheryn: sat beside you “because of the cold”, and knows you carry the same curse he does.')) : t(T('Laje: sentou do seu lado “por causa do frio”, e sabe que você tem a mesma maldição que ele.', 'Slab: sat beside you “because of the cold”, and knows you carry the same curse he does.')));
     const mt = st.f.mortos || [];
     notas.push(!mt.length ? t(T('Na praça: ninguém ficou para trás.', 'In the square: no one was left behind.'))
